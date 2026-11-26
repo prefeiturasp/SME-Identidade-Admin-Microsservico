@@ -43,12 +43,17 @@ class ClientService:
         redirect_uris: list[str] | None = None,
         web_origins: list[str] | None = None,
         atributos: dict[str, Any] | None = None,
+        conta_servico: bool = True,
     ) -> str:
         """Cria um client no realm configurado do Keycloak.
 
         O ``client_id`` recebido é normalizado antes da criação para
         garantir um identificador compatível com o padrão utilizado
         pela aplicação.
+
+        A conta de serviço é habilitada por padrão para clients não
+        públicos. Clients públicos são criados com a conta de serviço
+        desabilitada, independentemente do valor informado.
 
         Args:
             client_id: Identificador público do client. O valor é
@@ -63,6 +68,8 @@ class ClientService:
             web_origins: Lista de origens web autorizadas. Quando não
                 informada, utiliza ``["*"]``.
             atributos: Atributos adicionais do client.
+            conta_servico: Define se o client terá conta de serviço.
+                Habilitada por padrão para clients não públicos.
 
         Returns:
             ID interno do client criado no Keycloak.
@@ -78,7 +85,7 @@ class ClientService:
             "publicClient": client_publico,
             "standardFlowEnabled": True,
             "directAccessGrantsEnabled": False,
-            "serviceAccountsEnabled": False,
+            "serviceAccountsEnabled": conta_servico and not client_publico,
             "redirectUris": redirect_uris or ["*"],
             "webOrigins": web_origins or ["*"],
             "attributes": atributos or {},
@@ -146,12 +153,20 @@ class ClientService:
         redirect_uris: list[str] | None = None,
         web_origins: list[str] | None = None,
         atributos: dict[str, Any] | None = None,
+        conta_servico: bool | None = None,
     ) -> None:
         """Atualiza parcialmente a configuração de um client.
 
-        Somente os campos explicitamente informados são enviados ao
-        Keycloak. Caso nenhum campo seja informado, nenhuma requisição
-        é realizada.
+        Somente os campos explicitamente informados são atualizados,
+        exceto a conta de serviço, que é desabilitada automaticamente
+        quando o client é definido como público.
+
+        A conta de serviço somente pode ser habilitada para clients
+        não públicos. Quando necessário, a configuração atual do
+        client é consultada para garantir essa restrição.
+
+        Caso nenhum campo seja informado, nenhuma requisição é
+        realizada.
 
         Args:
             client_uuid: ID interno do client no Keycloak.
@@ -164,6 +179,9 @@ class ClientService:
                 redirecionamento.
             web_origins: Nova lista de origens web autorizadas.
             atributos: Novos atributos do client.
+            conta_servico: Define se o client terá conta de serviço.
+                Quando não informado, preserva a configuração atual,
+                exceto quando o client é definido como público.
         """
         payload: dict[str, Any] = {}
 
@@ -190,6 +208,20 @@ class ClientService:
 
         if atributos is not None:
             payload["attributes"] = atributos
+
+        if client_publico is True or conta_servico is False:
+            payload["serviceAccountsEnabled"] = False
+
+        elif conta_servico is True:
+            if client_publico is None:
+                client_atual = self.admin.executar(
+                    self.admin.cliente.get_client,
+                    client_id=client_uuid,
+                )
+
+                client_publico = client_atual.get("publicClient", True)
+
+            payload["serviceAccountsEnabled"] = not client_publico
 
         if not payload:
             return
@@ -265,6 +297,10 @@ class ClientService:
             "habilitado": client.get("enabled", False),
             "client_publico": client.get(
                 "publicClient",
+                False,
+            ),
+            "conta_servico": client.get(
+                "serviceAccountsEnabled",
                 False,
             ),
             "protocolo": client.get(
