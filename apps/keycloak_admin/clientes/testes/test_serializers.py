@@ -46,6 +46,10 @@ class ClientCriarSerializerTest(SimpleTestCase):
         self.assertFalse(
             serializer.validated_data["client_publico"],
         )
+        self.assertIs(
+            serializer.validated_data["conta_servico"],
+            True,
+        )
         self.assertEqual(
             serializer.validated_data["protocolo"],
             "openid-connect",
@@ -63,6 +67,24 @@ class ClientCriarSerializerTest(SimpleTestCase):
             {},
         )
 
+    def test_conta_servico_desabilitada(self) -> None:
+        """Deve respeitar a desativação da conta de serviço."""
+        serializer = ClientCriarSerializer(
+            data={
+                "client_id": "sistema-teste",
+                "conta_servico": False,
+            },
+        )
+
+        self.assertTrue(
+            serializer.is_valid(),
+            serializer.errors,
+        )
+        self.assertIs(
+            serializer.validated_data["conta_servico"],
+            False,
+        )
+
     def test_client_id_obrigatorio(self) -> None:
         """Deve rejeitar a criação sem client_id."""
         serializer = ClientCriarSerializer(
@@ -76,7 +98,7 @@ class ClientCriarSerializerTest(SimpleTestCase):
         )
 
     def test_email_nao_e_aceito_como_redirect_uri_invalida(self) -> None:
-        """Deve rejeitar uma redirect URI que não seja uma URL válida."""
+        """Deve rejeitar uma URI de redirecionamento inválida."""
         serializer = ClientCriarSerializer(
             data={
                 "client_id": "sistema-teste",
@@ -159,6 +181,10 @@ class ClientAtualizarSerializerTest(SimpleTestCase):
         self.assertFalse(
             serializer.validated_data["habilitado"],
         )
+        self.assertNotIn(
+            "conta_servico",
+            serializer.validated_data,
+        )
 
     def test_sem_dados(self) -> None:
         """Deve aceitar uma requisição sem campos de atualização."""
@@ -170,6 +196,26 @@ class ClientAtualizarSerializerTest(SimpleTestCase):
             serializer.is_valid(),
             serializer.errors,
         )
+        self.assertEqual(serializer.validated_data, {})
+
+    def test_atualizar_conta_servico(self) -> None:
+        """Deve aceitar ambos os estados da conta de serviço."""
+        for conta_servico in (True, False):
+            with self.subTest(conta_servico=conta_servico):
+                serializer = ClientAtualizarSerializer(
+                    data={
+                        "conta_servico": conta_servico,
+                    },
+                )
+
+                self.assertTrue(
+                    serializer.is_valid(),
+                    serializer.errors,
+                )
+                self.assertIs(
+                    serializer.validated_data["conta_servico"],
+                    conta_servico,
+                )
 
 
 class ClientSerializerTest(SimpleTestCase):
@@ -183,6 +229,7 @@ class ClientSerializerTest(SimpleTestCase):
             "nome": "Sistema Teste",
             "habilitado": True,
             "client_publico": False,
+            "conta_servico": True,
             "protocolo": "openid-connect",
             "redirect_uris": [],
             "web_origins": [],
@@ -195,6 +242,7 @@ class ClientSerializerTest(SimpleTestCase):
             serializer.is_valid(),
             serializer.errors,
         )
+        self.assertEqual(serializer.data, dados)
 
 
 class ClientCriadoSerializerTest(SimpleTestCase):

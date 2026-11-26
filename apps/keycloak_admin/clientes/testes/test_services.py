@@ -1,6 +1,6 @@
 """Testes dos serviços administrativos de clientes."""
 
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 from django.test import SimpleTestCase
 
@@ -45,6 +45,9 @@ class ClientServiceTest(SimpleTestCase):
         )
         self.assertTrue(payload["enabled"])
         self.assertFalse(payload["publicClient"])
+        self.assertIs(payload["serviceAccountsEnabled"], True)
+        self.assertTrue(payload["standardFlowEnabled"])
+        self.assertFalse(payload["directAccessGrantsEnabled"])
         self.assertEqual(
             payload["protocol"],
             "openid-connect",
@@ -70,12 +73,14 @@ class ClientServiceTest(SimpleTestCase):
             atributos={
                 "tipo": "interno",
             },
+            conta_servico=True,
         )
 
         payload = self.admin.executar.call_args.kwargs["payload"]
 
         self.assertFalse(payload["enabled"])
         self.assertTrue(payload["publicClient"])
+        self.assertIs(payload["serviceAccountsEnabled"], False)
         self.assertEqual(
             payload["redirectUris"],
             [
@@ -110,6 +115,25 @@ class ClientServiceTest(SimpleTestCase):
             "sistema-teste-agil",
         )
 
+    def test_criar_client_sem_conta_servico(self) -> None:
+        """Deve respeitar a desativação da conta de serviço."""
+        for client_publico in (False, True):
+            with self.subTest(client_publico=client_publico):
+                self.admin.executar.reset_mock()
+                self.admin.executar.return_value = "client-uuid"
+
+                self.service.criar(
+                    client_id="sistema-teste",
+                    client_publico=client_publico,
+                    conta_servico=False,
+                )
+
+                self.admin.executar.assert_called_once()
+                payload = self.admin.executar.call_args.kwargs["payload"]
+
+                self.assertIs(payload["publicClient"], client_publico)
+                self.assertIs(payload["serviceAccountsEnabled"], False)
+
     def test_consultar_client_por_uuid(self) -> None:
         """Deve consultar um client específico pelo UUID."""
         self.admin.executar.return_value = {
@@ -118,6 +142,7 @@ class ClientServiceTest(SimpleTestCase):
             "name": "Sistema Teste",
             "enabled": True,
             "publicClient": False,
+            "serviceAccountsEnabled": True,
             "protocol": "openid-connect",
             "redirectUris": [],
             "webOrigins": [],
@@ -137,6 +162,7 @@ class ClientServiceTest(SimpleTestCase):
                     "nome": "Sistema Teste",
                     "habilitado": True,
                     "client_publico": False,
+                    "conta_servico": True,
                     "protocolo": "openid-connect",
                     "redirect_uris": [],
                     "web_origins": [],
@@ -151,13 +177,14 @@ class ClientServiceTest(SimpleTestCase):
         )
 
     def test_consultar_todos_os_clients(self) -> None:
-        """Deve consultar todos os clients quando UUID não for informado."""
+        """Deve consultar todos os clients quando não houver UUID."""
         self.admin.executar.return_value = [
             {
                 "id": "client-uuid-1",
                 "clientId": "sistema-teste-1",
                 "name": "Sistema Teste 1",
                 "enabled": True,
+                "serviceAccountsEnabled": True,
             },
             {
                 "id": "client-uuid-2",
@@ -179,6 +206,7 @@ class ClientServiceTest(SimpleTestCase):
             resultado[0]["client_id"],
             "sistema-teste-1",
         )
+        self.assertIs(resultado[0]["conta_servico"], True)
         self.assertEqual(
             resultado[1]["id"],
             "client-uuid-2",
@@ -186,6 +214,7 @@ class ClientServiceTest(SimpleTestCase):
         self.assertFalse(
             resultado[1]["habilitado"],
         )
+        self.assertIs(resultado[1]["conta_servico"], False)
 
         self.admin.executar.assert_called_once_with(
             self.admin.cliente.get_clients,
@@ -224,6 +253,7 @@ class ClientServiceTest(SimpleTestCase):
             "name": "Sistema Teste",
             "enabled": True,
             "publicClient": False,
+            "serviceAccountsEnabled": False,
             "protocol": "openid-connect",
             "redirectUris": [
                 "https://sistema-teste.example.com/callback",
@@ -246,6 +276,7 @@ class ClientServiceTest(SimpleTestCase):
                 "nome": "Sistema Teste",
                 "habilitado": True,
                 "client_publico": False,
+                "conta_servico": False,
                 "protocolo": "openid-connect",
                 "redirect_uris": [
                     "https://sistema-teste.example.com/callback",
@@ -297,6 +328,7 @@ class ClientServiceTest(SimpleTestCase):
             atributos={
                 "tipo": "interno",
             },
+            conta_servico=True,
         )
 
         self.admin.executar.assert_called_once_with(
@@ -307,6 +339,7 @@ class ClientServiceTest(SimpleTestCase):
                 "description": "Descrição atualizada",
                 "enabled": False,
                 "publicClient": True,
+                "serviceAccountsEnabled": False,
                 "protocol": "openid-connect",
                 "redirectUris": [
                     "https://sistema-teste.example.com/callback",
@@ -320,8 +353,86 @@ class ClientServiceTest(SimpleTestCase):
             },
         )
 
+    def test_atualizar_conta_servico_sem_consulta(self) -> None:
+        """Deve atualizar a conta sem consulta quando possível."""
+        cenarios = (
+            (
+                {"client_publico": True},
+                {"publicClient": True, "serviceAccountsEnabled": False},
+            ),
+            (
+                {"conta_servico": False},
+                {"serviceAccountsEnabled": False},
+            ),
+            (
+                {"client_publico": False, "conta_servico": True},
+                {"publicClient": False, "serviceAccountsEnabled": True},
+            ),
+            (
+                {"client_publico": False, "conta_servico": False},
+                {"publicClient": False, "serviceAccountsEnabled": False},
+            ),
+            (
+                {"client_publico": False},
+                {"publicClient": False},
+            ),
+        )
+
+        for dados, payload in cenarios:
+            with self.subTest(dados=dados):
+                self.admin.executar.reset_mock()
+
+                self.service.atualizar(
+                    client_uuid="client-uuid",
+                    **dados,
+                )
+
+                self.admin.executar.assert_called_once_with(
+                    self.admin.cliente.update_client,
+                    client_id="client-uuid",
+                    payload=payload,
+                )
+
+    def test_atualizar_conta_servico_consulta_client(self) -> None:
+        """Deve respeitar o tipo atual ao habilitar a conta."""
+        cenarios = (
+            ({"publicClient": False}, True),
+            ({"publicClient": True}, False),
+            ({}, False),
+        )
+
+        for client_atual, esperado in cenarios:
+            with self.subTest(client_atual=client_atual):
+                self.admin.executar.reset_mock()
+                self.admin.executar.side_effect = [
+                    client_atual,
+                    None,
+                ]
+
+                self.service.atualizar(
+                    client_uuid="client-uuid",
+                    conta_servico=True,
+                )
+
+                self.assertEqual(
+                    self.admin.executar.call_args_list,
+                    [
+                        call(
+                            self.admin.cliente.get_client,
+                            client_id="client-uuid",
+                        ),
+                        call(
+                            self.admin.cliente.update_client,
+                            client_id="client-uuid",
+                            payload={
+                                "serviceAccountsEnabled": esperado,
+                            },
+                        ),
+                    ],
+                )
+
     def test_rotacionar_secret(self) -> None:
-        """Deve rotacionar a secret do client e retornar o novo valor."""
+        """Deve rotacionar a secret e retornar o novo valor."""
         self.admin.executar.return_value = {
             "value": "nova-secret",
         }

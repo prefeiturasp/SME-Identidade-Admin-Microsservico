@@ -32,6 +32,14 @@ class ClientCriarSerializer(serializers.Serializer):
         default=False,
         help_text="Define se o cliente será público.",
     )
+    conta_servico = serializers.BooleanField(
+        required=False,
+        default=True,
+        help_text=(
+            "Define se o cliente terá conta de serviço. "
+            "Disponível somente para clientes não públicos."
+        ),
+    )
     protocolo = serializers.CharField(
         required=False,
         default="openid-connect",
@@ -92,6 +100,10 @@ class ClientAtualizarSerializer(serializers.Serializer):
         required=False,
         help_text="Define se o cliente será público.",
     )
+    conta_servico = serializers.BooleanField(
+        required=False,
+        help_text="Define se o cliente terá conta de serviço.",
+    )
     protocolo = serializers.CharField(
         required=False,
         help_text="Novo protocolo do cliente.",
@@ -120,6 +132,7 @@ class ClientSerializer(serializers.Serializer):
     nome = serializers.CharField(allow_null=True)
     habilitado = serializers.BooleanField()
     client_publico = serializers.BooleanField()
+    conta_servico = serializers.BooleanField()
     protocolo = serializers.CharField()
     redirect_uris = serializers.ListField(
         child=serializers.CharField(),
