@@ -421,6 +421,18 @@ class UsuarioServiceTestCase(SimpleTestCase):
             },
         )
 
+        self.assertEqual(
+            self.admin.executar.call_args_list[1].args,
+            (self.admin.cliente.send_verify_email,),
+        )
+
+        self.assertEqual(
+            self.admin.executar.call_args_list[1].kwargs,
+            {
+                "user_id": "usuario-id",
+            },
+        )
+
     def test_alterar_email_quando_verificacao_falha(self) -> None:
         """Deve informar falha quando a verificação não puder ser enviada."""
         self.admin.executar.side_effect = [
