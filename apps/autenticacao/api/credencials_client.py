@@ -5,17 +5,30 @@
 from __future__ import annotations
 
 from django.conf import settings
+from rest_framework import status
 from rest_framework.authentication import BaseAuthentication
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import APIException, AuthenticationFailed
 from rest_framework.request import Request
 
 from apps.keycloak_admin.admin_kc import KeycloakAdminService
+from apps.keycloak_admin.exceptions import (
+    ErroAutenticacaoKeycloakError,
+    ErroComunicacaoKeycloakError,
+)
 
 
 class _UsuarioCredencialsClientKey:
     """Representação mínima de usuário autenticado por credenciais cliente."""
 
     is_authenticated = True
+
+
+class ServicoAutenticacaoIndisponivel(APIException):
+    """Representa a indisponibilidade do serviço de autenticação."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = "Serviço de autenticação indisponível."
+    default_code = "servico_autenticacao_indisponivel"
 
 
 class AutenticacaoCredenciaisCliente(BaseAuthentication):
@@ -49,9 +62,14 @@ class AutenticacaoCredenciaisCliente(BaseAuthentication):
         if not client_id or not client_secret:
             return None
 
-        token = KeycloakAdminService().authenticate_client(
-            client_id, client_secret
-        )
+        try:
+            token = KeycloakAdminService.authenticate_client(
+                client_id, client_secret
+            )
+        except ErroAutenticacaoKeycloakError as exc:
+            raise AuthenticationFailed(str(exc)) from exc
+        except ErroComunicacaoKeycloakError as exc:
+            raise ServicoAutenticacaoIndisponivel() from exc
 
         if not token:
             raise AuthenticationFailed("Credenciais de cliente inválidas.")

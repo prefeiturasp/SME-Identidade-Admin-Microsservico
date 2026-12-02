@@ -140,15 +140,17 @@ KEYCLOAK_URL_SERVIDOR = os.getenv(
     "KEYCLOAK_URL_SERVIDOR", "https://localhost:8080/"
 )
 KEYCLOAK_REALM = os.getenv("KEYCLOAK_REALM", "COTIC")
-KEYCLOAK_USUARIO_ADMIN = os.getenv("KEYCLOAK_USUARIO_ADMIN", "admin")
-KEYCLOAK_SENHA_ADMIN = os.getenv("KEYCLOAK_SENHA_ADMIN", "admin")
+KEYCLOAK_ADMIN_CLIENT_ID = os.getenv("KEYCLOAK_ADMIN_CLIENT_ID", "")
+KEYCLOAK_ADMIN_CLIENT_SECRET = os.getenv("KEYCLOAK_ADMIN_CLIENT_SECRET", "")
+KEYCLOAK_REALM_CREATOR_CLIENT_ID = os.getenv(
+    "KEYCLOAK_REALM_CREATOR_CLIENT_ID", ""
+)
+KEYCLOAK_REALM_CREATOR_CLIENT_SECRET = os.getenv(
+    "KEYCLOAK_REALM_CREATOR_CLIENT_SECRET", ""
+)
 KEYCLOAK_VERIFICAR_SSL = (
     os.getenv("KEYCLOAK_VERIFICAR_SSL", "true").lower() == "true"
 )
-KEYCLOAK_LOGIN_CLIENT_ID = os.getenv(
-    "KEYCLOAK_LOGIN_CLIENT_ID", "auto-servico-qa"
-)
-KEYCLOAK_LOGIN_CLIENT_SECRET = os.getenv("KEYCLOAK_LOGIN_CLIENT_SECRET", "")
 
 # ---------------------------------------------------------------------------
 # Logging (python-json-logger — padrão Ateliê)
