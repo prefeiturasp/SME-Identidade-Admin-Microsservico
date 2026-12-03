@@ -3,8 +3,6 @@
 import logging
 from typing import Any
 
-from django.conf import settings
-
 from apps.keycloak_admin.admin_kc import KeycloakAdminService
 from apps.keycloak_admin.exceptions import ErroComunicacaoKeycloakError
 
@@ -303,7 +301,6 @@ class UsuarioService:
             self.admin.executar(
                 self.admin.cliente.send_verify_email,
                 user_id=usuario_id,
-                client_id=settings.KEYCLOAK_LOGIN_CLIENT_ID,
             )
         except ErroComunicacaoKeycloakError:
             logger.exception(

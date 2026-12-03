@@ -38,7 +38,7 @@ class RealmService:
                 Quando não informado, uma nova instância é criada usando
                 as configurações padrão da aplicação.
         """
-        self.admin = admin or KeycloakAdminService()
+        self.admin = admin or KeycloakAdminService(gerenciar_realms=True)
 
     def criar(
         self,
@@ -283,12 +283,13 @@ class RealmService:
     def _realms_protegidos() -> set[str]:
         """Retorna os realms protegidos independentemente de atributo.
 
-        O ``master`` concentra o usuário administrativo e o realm
-        configurado é onde a aplicação autentica seus clientes; ambos
-        continuam protegidos mesmo sem a marcação oficial.
+        O master concentra a autenticação administrativa de realms,
+        enquanto o realm padrão é utilizado para autenticação dos
+        consumidores da API. Ambos permanecem protegidos mesmo sem
+        a marcação oficial.
 
         Returns:
-            Conjunto com os identificadores protegidos.
+            Conjunto com os identificadores dos realms protegidos.
         """
         return {"master", settings.KEYCLOAK_REALM}
 

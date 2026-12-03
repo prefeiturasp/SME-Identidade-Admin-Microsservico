@@ -1,7 +1,7 @@
 """Testes dos serviços administrativos de realms."""
 
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from django.test import SimpleTestCase, override_settings
 
@@ -295,3 +295,20 @@ class RealmServiceTest(SimpleTestCase):
         self.service.atualizar(nome="teste")
 
         self.admin.executar.assert_not_called()
+
+    @patch("apps.keycloak_admin.realms.services.KeycloakAdminService")
+    def test_inicializa_servico_administrativo_master(
+        self,
+        mock_admin: Mock,
+    ) -> None:
+        """Deve utilizar o contexto master para gestão de realms."""
+        service = RealmService()
+
+        mock_admin.assert_called_once_with(
+            gerenciar_realms=True,
+        )
+
+        self.assertIs(
+            service.admin,
+            mock_admin.return_value,
+        )
