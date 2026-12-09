@@ -11,6 +11,11 @@ from rest_framework.request import Request
 
 from apps.autenticacao.api.credencials_client import (
     AutenticacaoCredenciaisCliente,
+    ServicoAutenticacaoIndisponivel,
+)
+from apps.keycloak_admin.exceptions import (
+    ErroAutenticacaoKeycloakError,
+    ErroComunicacaoKeycloakError,
 )
 
 
@@ -54,7 +59,7 @@ class TestAutenticacaoCredenciaisCliente(SimpleTestCase):
         servico_keycloak: Mock,
     ) -> None:
         """Verifica que credenciais válidas retornam usuário autenticado."""
-        servico_keycloak.return_value.authenticate_client.return_value = {
+        servico_keycloak.authenticate_client.return_value = {
             "access_token": "token"
         }
         req = self._drf_request(
@@ -70,7 +75,7 @@ class TestAutenticacaoCredenciaisCliente(SimpleTestCase):
         usuario, autenticador = resultado
         assert usuario.is_authenticated is True
         assert autenticador is None
-        servico_keycloak.return_value.authenticate_client.assert_called_once_with(
+        servico_keycloak.authenticate_client.assert_called_once_with(
             "cliente", "segredo"
         )
 
@@ -80,7 +85,7 @@ class TestAutenticacaoCredenciaisCliente(SimpleTestCase):
         servico_keycloak: Mock,
     ) -> None:
         """Verifica que o Keycloak rejeita credenciais inválidas."""
-        servico_keycloak.return_value.authenticate_client.return_value = None
+        servico_keycloak.authenticate_client.return_value = None
         req = self._drf_request(
             {
                 "HTTP_X_CLIENT_ID": "cliente",
@@ -110,7 +115,7 @@ class TestAutenticacaoCredenciaisCliente(SimpleTestCase):
         servico_keycloak: Mock,
     ) -> None:
         """Verifica a normalização de headers configurados com hífens."""
-        servico_keycloak.return_value.authenticate_client.return_value = {
+        servico_keycloak.authenticate_client.return_value = {
             "access_token": "token"
         }
         req = self._drf_request(
@@ -121,3 +126,56 @@ class TestAutenticacaoCredenciaisCliente(SimpleTestCase):
         )
 
         assert self.auth.authenticate(req) is not None
+
+    @patch("apps.autenticacao.api.credencials_client.KeycloakAdminService")
+    def test_client_nao_autorizado_m2m(
+        self,
+        servico_keycloak: Mock,
+    ) -> None:
+        """Deve retornar HTTP 401 para um client não autorizado via M2M."""
+        mensagem = (
+            "Client não autorizado para autenticação via "
+            "Service Account (M2M)."
+        )
+        servico_keycloak.authenticate_client.side_effect = (
+            ErroAutenticacaoKeycloakError(mensagem)
+        )
+
+        req = self._drf_request(
+            {
+                "HTTP_X_CLIENT_ID": "cliente",
+                "HTTP_X_CLIENT_SECRET": "segredo",
+            }
+        )
+
+        with self.assertRaises(AuthenticationFailed) as exc:
+            self.auth.authenticate(req)
+
+        self.assertEqual(exc.exception.status_code, 401)
+        self.assertEqual(str(exc.exception.detail), mensagem)
+
+    @patch("apps.autenticacao.api.credencials_client.KeycloakAdminService")
+    def test_servico_autenticacao_indisponivel(
+        self,
+        servico_keycloak: Mock,
+    ) -> None:
+        """Deve retornar HTTP 503 quando o Keycloak estiver indisponível."""
+        servico_keycloak.authenticate_client.side_effect = (
+            ErroComunicacaoKeycloakError("Falha de comunicação.")
+        )
+
+        req = self._drf_request(
+            {
+                "HTTP_X_CLIENT_ID": "cliente",
+                "HTTP_X_CLIENT_SECRET": "segredo",
+            }
+        )
+
+        with self.assertRaises(ServicoAutenticacaoIndisponivel) as exc:
+            self.auth.authenticate(req)
+
+        self.assertEqual(exc.exception.status_code, 503)
+        self.assertEqual(
+            str(exc.exception.detail),
+            "Serviço de autenticação indisponível.",
+        )

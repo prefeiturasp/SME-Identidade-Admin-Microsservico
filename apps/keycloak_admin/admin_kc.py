@@ -1,5 +1,6 @@
 """Serviço base para administração do Keycloak."""
 
+import json
 from collections.abc import Callable
 from contextvars import ContextVar
 from typing import NoReturn
@@ -7,8 +8,8 @@ from typing import NoReturn
 from django.conf import settings
 from keycloak import KeycloakAdmin, KeycloakOpenID
 from keycloak.exceptions import (
-    KeycloakAuthenticationError,
     KeycloakDeleteError,
+    KeycloakError,
     KeycloakGetError,
     KeycloakPostError,
     KeycloakPutError,
@@ -40,59 +41,117 @@ class KeycloakAdminService:
     domínio da aplicação.
     """
 
-    def __init__(self, realm: str | None = None) -> None:
+    def __init__(
+        self,
+        realm: str | None = None,
+        *,
+        gerenciar_realms: bool = False,
+    ) -> None:
         """Inicializa o serviço administrativo do Keycloak.
 
         Args:
-            realm: Realm no qual as operações administrativas serão
-                executadas. Quando ``None``, utiliza o realm selecionado
-                para a requisição em curso e, na falta dele, o realm
-                padrão configurado em ``KEYCLOAK_REALM``.
+            realm: Realm no qual as operações administrativas
+                serão executadas.
+            gerenciar_realms: Utiliza a conta M2M do master
+                exclusivamente para o ciclo de vida dos realms.
         """
-        if realm is None:
-            realm = realm_requisicao.get() or settings.KEYCLOAK_REALM
+        self.gerenciar_realms = gerenciar_realms
+
+        if gerenciar_realms:
+            realm = "master"
+        elif realm is None:
+            realm = (
+                realm_requisicao.get()
+                or settings.KEYCLOAK_REALM
+            )
 
         self.realm = realm
         self.cliente = self._criar_cliente()
 
+    @staticmethod
     def authenticate_client(
-        self, client_id: str, client_secret: str
+        client_id: str,
+        client_secret: str,
     ) -> dict | None:
-        # Os clients que consomem a API são cadastrados no realm
-        # configurado, qualquer que seja o realm de trabalho escolhido.
-        keycloak_openid = KeycloakOpenID(
-            server_url=settings.KEYCLOAK_URL_SERVIDOR,
-            realm_name=settings.KEYCLOAK_REALM,
-            client_id=client_id,
-            client_secret_key=client_secret,
-        )
+        """Autentica um consumidor da API via client_credentials.
 
+        Args:
+            client_id: Identificador do client consumidor.
+            client_secret: Credencial confidencial do client.
+
+        Returns:
+            Dicionário contendo os tokens emitidos pelo Keycloak
+            ou None quando as credenciais forem rejeitadas.
+
+        Raises:
+            ErroAutenticacaoKeycloakError: Se o client não estiver
+                autorizado a utilizar a autenticação M2M.
+            ErroComunicacaoKeycloakError: Se ocorrer uma falha
+                na comunicação com o Keycloak.
+        """
         try:
-            token = keycloak_openid.token(
+            keycloak_openid = KeycloakOpenID(
+                server_url=settings.KEYCLOAK_URL_SERVIDOR,
+                realm_name=settings.KEYCLOAK_REALM,
+                client_id=client_id,
+                client_secret_key=client_secret,
+            )
+
+            return keycloak_openid.token(
                 grant_type="client_credentials",
             )
 
-            return token
-        except Exception:
-            return None
+        except KeycloakError as exc:
+            try:
+                erro = json.loads(exc.response_body or b"{}")
+            except (ValueError, TypeError):
+                erro = {}
+
+            codigo = erro.get("error") if isinstance(erro, dict) else None
+
+            if codigo == "unauthorized_client":
+                raise ErroAutenticacaoKeycloakError(
+                    "Client não autorizado para autenticação via "
+                    "Service Account (M2M)."
+                ) from exc
+
+            if codigo == "invalid_client" or exc.response_code in {401, 403}:
+                return None
+
+            raise ErroComunicacaoKeycloakError(
+                "Serviço de autenticação indisponível."
+            ) from exc
 
     def _criar_cliente(self) -> KeycloakAdmin:
-        """Cria o cliente administrativo autenticado no Keycloak.
+        """Cria o cliente administrativo autenticado via Service Account.
 
-        Utiliza as configurações da aplicação para definir o servidor,
-        as credenciais administrativas, o realm de destino e a política
-        de verificação do certificado SSL.
+        Utiliza as credenciais locais para operações no realm padrão
+        e as credenciais do master para gerenciamento de realms ou
+        operações delegadas nos demais realms.
 
         Returns:
-            Instância de ``KeycloakAdmin`` configurada para realizar
-            operações administrativas no realm selecionado.
+            Instância de KeycloakAdmin autenticada via
+            client_credentials.
         """
+        if (
+            self.realm == settings.KEYCLOAK_REALM
+            and self.realm != "master"
+        ):
+            client_id = settings.KEYCLOAK_ADMIN_CLIENT_ID
+            client_secret = settings.KEYCLOAK_ADMIN_CLIENT_SECRET
+            realm_autenticacao = settings.KEYCLOAK_REALM
+        else:
+            client_id = settings.KEYCLOAK_REALM_CREATOR_CLIENT_ID
+            client_secret = settings.KEYCLOAK_REALM_CREATOR_CLIENT_SECRET
+            realm_autenticacao = "master"
+
         return KeycloakAdmin(
             server_url=settings.KEYCLOAK_URL_SERVIDOR,
-            username=settings.KEYCLOAK_USUARIO_ADMIN,
-            password=settings.KEYCLOAK_SENHA_ADMIN,
+            client_id=client_id,
+            client_secret_key=client_secret,
+            grant_type="client_credentials",
             realm_name=self.realm,
-            user_realm_name="master",
+            user_realm_name=realm_autenticacao,
             verify=settings.KEYCLOAK_VERIFICAR_SSL,
         )
 
