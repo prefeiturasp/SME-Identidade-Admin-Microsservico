@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -45,6 +45,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="controle/index.html">Controle</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">Referência de código</a></li>
 </ul>
@@ -80,8 +81,10 @@
  | <a href="#C"><strong>C</strong></a>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
  | <a href="#H"><strong>H</strong></a>
+ | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
  | <a href="#P"><strong>P</strong></a>
  | <a href="#R"><strong>R</strong></a>
@@ -182,8 +185,29 @@
         <li><a href="api.html#module-apps.keycloak_admin.permissoes.services">module</a>
 </li>
       </ul></li>
+      <li>
+    apps.keycloak_admin.realms.api.serializers
+
+      <ul>
+        <li><a href="api.html#module-apps.keycloak_admin.realms.api.serializers">module</a>
+</li>
+      </ul></li>
+      <li>
+    apps.keycloak_admin.realms.api.views
+
+      <ul>
+        <li><a href="api.html#module-apps.keycloak_admin.realms.api.views">module</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    apps.keycloak_admin.realms.services
+
+      <ul>
+        <li><a href="api.html#module-apps.keycloak_admin.realms.services">module</a>
+</li>
+      </ul></li>
       <li>
     apps.keycloak_admin.sessoes.api.serializers
 
@@ -247,6 +271,8 @@
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.services.RoleService.atualizar">(método apps.keycloak_admin.permissoes.services.RoleService)</a>
 </li>
+        <li><a href="api.html#apps.keycloak_admin.realms.services.RealmService.atualizar">(método apps.keycloak_admin.realms.services.RealmService)</a>
+</li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.services.UsuarioService.atualizar">(método apps.keycloak_admin.usuarios.services.UsuarioService)</a>
 </li>
       </ul></li>
@@ -280,12 +306,16 @@
 </li>
       <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.ClientRoleListCreateView">ClientRoleListCreateView (classe em apps.keycloak_admin.permissoes.api.views)</a>
 </li>
+      <li><a href="api.html#apps.keycloak_admin.clientes.api.serializers.ClientSecretRotacionadaSerializer">ClientSecretRotacionadaSerializer (classe em apps.keycloak_admin.clientes.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView">ClientSecretRotateView (classe em apps.keycloak_admin.clientes.api.views)</a>
+</li>
       <li><a href="api.html#apps.keycloak_admin.clientes.api.serializers.ClientSerializer">ClientSerializer (classe em apps.keycloak_admin.clientes.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.clientes.services.ClientService">ClientService (classe em apps.keycloak_admin.clientes.services)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api.html#apps.keycloak_admin.clientes.services.ClientService">ClientService (classe em apps.keycloak_admin.clientes.services)</a>
-</li>
       <li><a href="api.html#apps.keycloak_admin.clientes.services.ClientService.consultar">consultar() (método apps.keycloak_admin.clientes.services.ClientService)</a>
 
       <ul>
@@ -293,17 +323,23 @@
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.services.RoleService.consultar">(método apps.keycloak_admin.permissoes.services.RoleService)</a>
 </li>
+        <li><a href="api.html#apps.keycloak_admin.realms.services.RealmService.consultar">(método apps.keycloak_admin.realms.services.RealmService)</a>
+</li>
         <li><a href="api.html#apps.keycloak_admin.sessoes.services.SessaoService.consultar">(método apps.keycloak_admin.sessoes.services.SessaoService)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.services.UsuarioService.consultar">(método apps.keycloak_admin.usuarios.services.UsuarioService)</a>
 </li>
       </ul></li>
+      <li><a href="api.html#apps.keycloak_admin.usuarios.services.UsuarioService.consultar_total_usuarios">consultar_total_usuarios() (método apps.keycloak_admin.usuarios.services.UsuarioService)</a>
+</li>
       <li><a href="api.html#apps.keycloak_admin.clientes.services.ClientService.criar">criar() (método apps.keycloak_admin.clientes.services.ClientService)</a>
 
       <ul>
         <li><a href="api.html#apps.keycloak_admin.grupos.services.GrupoService.criar">(método apps.keycloak_admin.grupos.services.GrupoService)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.services.RoleService.criar">(método apps.keycloak_admin.permissoes.services.RoleService)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.services.RealmService.criar">(método apps.keycloak_admin.realms.services.RealmService)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.services.UsuarioService.criar">(método apps.keycloak_admin.usuarios.services.UsuarioService)</a>
 </li>
@@ -341,6 +377,18 @@
   </ul></td>
 </tr></table>
 
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.keycloak_admin.realms.services.RealmService.finalidade_padrao">finalidade_padrao() (método estático apps.keycloak_admin.realms.services.RealmService)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.serializers.FinalidadesSerializer">FinalidadesSerializer (classe em apps.keycloak_admin.realms.api.serializers)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -355,17 +403,23 @@
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView.get">(método apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView)</a>
 </li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmDetailView.get">(método apps.keycloak_admin.realms.api.views.RealmDetailView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmFinalidadesView.get">(método apps.keycloak_admin.realms.api.views.RealmFinalidadesView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmListCreateView.get">(método apps.keycloak_admin.realms.api.views.RealmListCreateView)</a>
+</li>
         <li><a href="api.html#apps.keycloak_admin.sessoes.api.views.SessaoListView.get">(método apps.keycloak_admin.sessoes.api.views.SessaoListView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.api.views.UsuarioListCreateView.get">(método apps.keycloak_admin.usuarios.api.views.UsuarioListCreateView)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.keycloak_admin.grupos.api.serializers.GrupoAtualizarSerializer">GrupoAtualizarSerializer (classe em apps.keycloak_admin.grupos.api.serializers)</a>
 </li>
       <li><a href="api.html#apps.keycloak_admin.grupos.api.serializers.GrupoClientRoleSerializer">GrupoClientRoleSerializer (classe em apps.keycloak_admin.grupos.api.serializers)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.keycloak_admin.grupos.api.views.GrupoClientRoleView">GrupoClientRoleView (classe em apps.keycloak_admin.grupos.api.views)</a>
 </li>
       <li><a href="api.html#apps.keycloak_admin.grupos.api.serializers.GrupoConsultaSerializer">GrupoConsultaSerializer (classe em apps.keycloak_admin.grupos.api.serializers)</a>
@@ -395,6 +449,18 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api.html#apps.core.api.serializers.HealthStatusSerializer">HealthStatusSerializer (classe em apps.core.api.serializers)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.keycloak_admin.realms.services.RealmService.listar_finalidades">listar_finalidades() (método estático apps.keycloak_admin.realms.services.RealmService)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.keycloak_admin.usuarios.api.serializers.ListaUsuariosSerializer">ListaUsuariosSerializer (classe em apps.keycloak_admin.usuarios.api.serializers)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -430,6 +496,12 @@
 </li>
         <li><a href="api.html#module-apps.keycloak_admin.permissoes.services">apps.keycloak_admin.permissoes.services</a>
 </li>
+        <li><a href="api.html#module-apps.keycloak_admin.realms.api.serializers">apps.keycloak_admin.realms.api.serializers</a>
+</li>
+        <li><a href="api.html#module-apps.keycloak_admin.realms.api.views">apps.keycloak_admin.realms.api.views</a>
+</li>
+        <li><a href="api.html#module-apps.keycloak_admin.realms.services">apps.keycloak_admin.realms.services</a>
+</li>
         <li><a href="api.html#module-apps.keycloak_admin.sessoes.api.serializers">apps.keycloak_admin.sessoes.api.serializers</a>
 </li>
         <li><a href="api.html#module-apps.keycloak_admin.sessoes.api.views">apps.keycloak_admin.sessoes.api.views</a>
@@ -462,6 +534,8 @@
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleDetailView.patch">(método apps.keycloak_admin.permissoes.api.views.RealmRoleDetailView)</a>
 </li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmDetailView.patch">(método apps.keycloak_admin.realms.api.views.RealmDetailView)</a>
+</li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.api.views.UsuarioClientRoleView.patch">(método apps.keycloak_admin.usuarios.api.views.UsuarioClientRoleView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.api.views.UsuarioDetailView.patch">(método apps.keycloak_admin.usuarios.api.views.UsuarioDetailView)</a>
@@ -476,6 +550,8 @@
       <li><a href="api.html#apps.keycloak_admin.clientes.api.views.ClientListCreateView.post">post() (método apps.keycloak_admin.clientes.api.views.ClientListCreateView)</a>
 
       <ul>
+        <li><a href="api.html#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView.post">(método apps.keycloak_admin.clientes.api.views.ClientSecretRotateView)</a>
+</li>
         <li><a href="api.html#apps.keycloak_admin.grupos.api.views.GrupoClientRoleView.post">(método apps.keycloak_admin.grupos.api.views.GrupoClientRoleView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.grupos.api.views.GrupoListCreateView.post">(método apps.keycloak_admin.grupos.api.views.GrupoListCreateView)</a>
@@ -485,6 +561,8 @@
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.ClientRoleListCreateView.post">(método apps.keycloak_admin.permissoes.api.views.ClientRoleListCreateView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView.post">(método apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmListCreateView.post">(método apps.keycloak_admin.realms.api.views.RealmListCreateView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.sessoes.api.views.SessaoLogoutView.post">(método apps.keycloak_admin.sessoes.api.views.SessaoLogoutView)</a>
 </li>
@@ -507,14 +585,28 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer">RealmAtualizarSerializer (classe em apps.keycloak_admin.realms.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.serializers.RealmCriarSerializer">RealmCriarSerializer (classe em apps.keycloak_admin.realms.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmDetailView">RealmDetailView (classe em apps.keycloak_admin.realms.api.views)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmFinalidadesView">RealmFinalidadesView (classe em apps.keycloak_admin.realms.api.views)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmListCreateView">RealmListCreateView (classe em apps.keycloak_admin.realms.api.views)</a>
+</li>
       <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleDetailView">RealmRoleDetailView (classe em apps.keycloak_admin.permissoes.api.views)</a>
 </li>
       <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView">RealmRoleListCreateView (classe em apps.keycloak_admin.permissoes.api.views)</a>
 </li>
-      <li><a href="api.html#apps.keycloak_admin.permissoes.api.serializers.RoleAtualizarSerializer">RoleAtualizarSerializer (classe em apps.keycloak_admin.permissoes.api.serializers)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api.html#apps.keycloak_admin.realms.api.serializers.RealmSerializer">RealmSerializer (classe em apps.keycloak_admin.realms.api.serializers)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.realms.services.RealmService">RealmService (classe em apps.keycloak_admin.realms.services)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.permissoes.api.serializers.RoleAtualizarSerializer">RoleAtualizarSerializer (classe em apps.keycloak_admin.permissoes.api.serializers)</a>
+</li>
       <li><a href="api.html#apps.keycloak_admin.permissoes.api.serializers.RoleConsultaSerializer">RoleConsultaSerializer (classe em apps.keycloak_admin.permissoes.api.serializers)</a>
 </li>
       <li><a href="api.html#apps.keycloak_admin.permissoes.api.serializers.RoleCriarSerializer">RoleCriarSerializer (classe em apps.keycloak_admin.permissoes.api.serializers)</a>
@@ -522,6 +614,8 @@
       <li><a href="api.html#apps.keycloak_admin.permissoes.api.serializers.RoleSerializer">RoleSerializer (classe em apps.keycloak_admin.permissoes.api.serializers)</a>
 </li>
       <li><a href="api.html#apps.keycloak_admin.permissoes.services.RoleService">RoleService (classe em apps.keycloak_admin.permissoes.services)</a>
+</li>
+      <li><a href="api.html#apps.keycloak_admin.clientes.services.ClientService.rotacionar_secret">rotacionar_secret() (método apps.keycloak_admin.clientes.services.ClientService)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -535,6 +629,8 @@
         <li><a href="api.html#apps.keycloak_admin.clientes.api.views.ClientDetailView.schema">(atributo apps.keycloak_admin.clientes.api.views.ClientDetailView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.clientes.api.views.ClientListCreateView.schema">(atributo apps.keycloak_admin.clientes.api.views.ClientListCreateView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView.schema">(atributo apps.keycloak_admin.clientes.api.views.ClientSecretRotateView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.grupos.api.views.GrupoClientRoleView.schema">(atributo apps.keycloak_admin.grupos.api.views.GrupoClientRoleView)</a>
 </li>
@@ -551,6 +647,12 @@
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleDetailView.schema">(atributo apps.keycloak_admin.permissoes.api.views.RealmRoleDetailView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView.schema">(atributo apps.keycloak_admin.permissoes.api.views.RealmRoleListCreateView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmDetailView.schema">(atributo apps.keycloak_admin.realms.api.views.RealmDetailView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmFinalidadesView.schema">(atributo apps.keycloak_admin.realms.api.views.RealmFinalidadesView)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.views.RealmListCreateView.schema">(atributo apps.keycloak_admin.realms.api.views.RealmListCreateView)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.sessoes.api.views.SessaoListView.schema">(atributo apps.keycloak_admin.sessoes.api.views.SessaoListView)</a>
 </li>
@@ -649,6 +751,8 @@
         <li><a href="api.html#apps.keycloak_admin.grupos.api.serializers.GrupoConsultaSerializer.validate">(método apps.keycloak_admin.grupos.api.serializers.GrupoConsultaSerializer)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.permissoes.api.serializers.RoleAtualizarSerializer.validate">(método apps.keycloak_admin.permissoes.api.serializers.RoleAtualizarSerializer)</a>
+</li>
+        <li><a href="api.html#apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer.validate">(método apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer)</a>
 </li>
         <li><a href="api.html#apps.keycloak_admin.usuarios.api.serializers.UsuarioConsultaSerializer.validate">(método apps.keycloak_admin.usuarios.api.serializers.UsuarioConsultaSerializer)</a>
 </li>

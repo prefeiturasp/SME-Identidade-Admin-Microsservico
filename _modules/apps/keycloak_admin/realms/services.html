@@ -1,0 +1,468 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apps.keycloak_admin.realms.services &mdash; SME-Identidade-Admin-Microsservico</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
+      <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../../_static/translations.js?v=71a39b36"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../../../genindex.html" />
+    <link rel="search" title="Buscar" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            SME-Identidade-Admin-Microsservico
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">SME-Identidade-Admin-Microsservico</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Código do módulo</a></li>
+      <li class="breadcrumb-item active">apps.keycloak_admin.realms.services</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Código-fonte para apps.keycloak_admin.realms.services</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Serviço de administração de realms no Keycloak."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.keycloak_admin.admin_kc</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeycloakAdminService</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apps.keycloak_admin.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">OperacaoNaoPermitidaError</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">ATRIBUTO_TOPOLOGIA_OFICIAL</span> <span class="o">=</span> <span class="s2">"topologia_oficial"</span>
+<span class="n">ATRIBUTO_FINALIDADE_TESTE</span> <span class="o">=</span> <span class="s2">"finalidade_teste"</span>
+
+
+<div class="viewcode-block" id="RealmService">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.realms.services.RealmService">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RealmService</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Centraliza as operações administrativas de realms no Keycloak.</span>
+
+<span class="sd">    Diferente dos demais serviços, que operam dentro do realm</span>
+<span class="sd">    configurado, este atua sobre os próprios realms do servidor. A</span>
+<span class="sd">    exclusão não é oferecida: desabilitar o realm é a forma reversível</span>
+<span class="sd">    de retirá-lo de uso.</span>
+
+<span class="sd">    A marcação de topologia oficial SME e a finalidade de teste ficam</span>
+<span class="sd">    em atributos do próprio realm, para que a classificação acompanhe</span>
+<span class="sd">    o realm entre consultas e não dependa de configuração da aplicação.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">admin</span><span class="p">:</span> <span class="n">KeycloakAdminService</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Inicializa o serviço de administração de realms.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            admin: Serviço responsável pela comunicação com o Keycloak.</span>
+<span class="sd">                Quando não informado, uma nova instância é criada usando</span>
+<span class="sd">                as configurações padrão da aplicação.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">admin</span> <span class="o">=</span> <span class="n">admin</span> <span class="ow">or</span> <span class="n">KeycloakAdminService</span><span class="p">(</span><span class="n">gerenciar_realms</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<div class="viewcode-block" id="RealmService.criar">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.realms.services.RealmService.criar">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">criar</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nome</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">nome_exibicao</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">habilitado</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">oficial</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">finalidade</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Cria um realm no servidor Keycloak.</span>
+
+<span class="sd">        O nome do realm compõe as URLs de autenticação e não pode ser</span>
+<span class="sd">        alterado depois, por isso só o nome de exibição e a situação</span>
+<span class="sd">        ficam editáveis.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            nome: Identificador do realm.</span>
+<span class="sd">            nome_exibicao: Nome apresentado nas telas do Keycloak.</span>
+<span class="sd">            habilitado: Define se o realm será criado habilitado.</span>
+<span class="sd">            oficial: Define se o realm integra a topologia oficial SME.</span>
+<span class="sd">            finalidade: Finalidade de teste do realm.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            OperacaoNaoPermitidaError: Ao criar um realm oficial</span>
+<span class="sd">                desabilitado.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">oficial</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">habilitado</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">OperacaoNaoPermitidaError</span><span class="p">(</span>
+                <span class="s2">"Realm da topologia oficial não pode ser desabilitado."</span>
+            <span class="p">)</span>
+
+        <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"realm"</span><span class="p">:</span> <span class="n">nome</span><span class="p">,</span>
+            <span class="s2">"enabled"</span><span class="p">:</span> <span class="n">habilitado</span><span class="p">,</span>
+            <span class="s2">"attributes"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="n">ATRIBUTO_TOPOLOGIA_OFICIAL</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formatar_booleano</span><span class="p">(</span><span class="n">oficial</span><span class="p">),</span>
+                <span class="n">ATRIBUTO_FINALIDADE_TESTE</span><span class="p">:</span> <span class="n">finalidade</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">}</span>
+
+        <span class="k">if</span> <span class="n">nome_exibicao</span><span class="p">:</span>
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"displayName"</span><span class="p">]</span> <span class="o">=</span> <span class="n">nome_exibicao</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Criando realm no Keycloak."</span><span class="p">,</span>
+            <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"realm"</span><span class="p">:</span> <span class="n">nome</span><span class="p">},</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">create_realm</span><span class="p">,</span>
+            <span class="n">payload</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span>
+            <span class="n">skip_exists</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RealmService.consultar">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.realms.services.RealmService.consultar">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">consultar</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nome</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Consulta realms do servidor Keycloak.</span>
+
+<span class="sd">        Quando ``nome`` é informado, apenas esse realm é consultado;</span>
+<span class="sd">        caso contrário, todos os realms visíveis ao usuário</span>
+<span class="sd">        administrativo são retornados.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            nome: Identificador do realm a consultar.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Lista de realms com os campos normalizados para o contrato</span>
+<span class="sd">            interno da aplicação.</span>
+<span class="sd">        """</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+            <span class="s2">"Consultando realms no Keycloak."</span><span class="p">,</span>
+            <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"realm"</span><span class="p">:</span> <span class="n">nome</span><span class="p">},</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">nome</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">realm</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">get_realm</span><span class="p">,</span>
+                <span class="n">realm_name</span><span class="o">=</span><span class="n">nome</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_normalizar_realm</span><span class="p">(</span><span class="n">realm</span><span class="p">)]</span>
+
+        <span class="n">realms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">get_realms</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_normalizar_realm</span><span class="p">(</span><span class="n">realm</span><span class="p">)</span> <span class="k">for</span> <span class="n">realm</span> <span class="ow">in</span> <span class="n">realms</span><span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="RealmService.atualizar">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.realms.services.RealmService.atualizar">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">atualizar</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nome</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">nome_exibicao</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">habilitado</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">oficial</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">finalidade</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Atualiza parcialmente um realm.</span>
+
+<span class="sd">        Realms da topologia oficial, o ``master`` e o realm em que esta</span>
+<span class="sd">        aplicação opera não podem ser desabilitados. A situação atual do</span>
+<span class="sd">        realm é consultada antes, de modo que retirar a marcação oficial</span>
+<span class="sd">        e desabilitar exige duas operações explícitas.</span>
+
+<span class="sd">        Os atributos do Keycloak guardam também configurações internas</span>
+<span class="sd">        do realm; por isso a marcação oficial e a finalidade são gravadas</span>
+<span class="sd">        sobre o mapa atual, preservando as demais chaves.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            nome: Identificador do realm.</span>
+<span class="sd">            nome_exibicao: Novo nome de exibição.</span>
+<span class="sd">            habilitado: Define se o realm ficará habilitado.</span>
+<span class="sd">            oficial: Define se o realm integra a topologia oficial SME.</span>
+<span class="sd">            finalidade: Finalidade de teste do realm; vazio a remove.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            OperacaoNaoPermitidaError: Ao tentar desabilitar um realm</span>
+<span class="sd">                protegido.</span>
+<span class="sd">        """</span>
+        <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+        <span class="k">if</span> <span class="n">nome_exibicao</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"displayName"</span><span class="p">]</span> <span class="o">=</span> <span class="n">nome_exibicao</span>
+
+        <span class="k">if</span> <span class="n">habilitado</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">]</span> <span class="o">=</span> <span class="n">habilitado</span>
+
+        <span class="n">altera_atributos</span> <span class="o">=</span> <span class="n">oficial</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">finalidade</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="n">habilitado</span> <span class="ow">is</span> <span class="kc">False</span> <span class="ow">or</span> <span class="n">altera_atributos</span><span class="p">:</span>
+            <span class="n">atual</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">get_realm</span><span class="p">,</span>
+                <span class="n">realm_name</span><span class="o">=</span><span class="n">nome</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">habilitado</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_validar_desabilitacao</span><span class="p">(</span><span class="n">nome</span><span class="p">,</span> <span class="n">atual</span><span class="p">,</span> <span class="n">oficial</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">altera_atributos</span><span class="p">:</span>
+                <span class="n">payload</span><span class="p">[</span><span class="s2">"attributes"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mesclar_atributos</span><span class="p">(</span>
+                    <span class="n">atual</span><span class="p">,</span>
+                    <span class="n">oficial</span><span class="p">,</span>
+                    <span class="n">finalidade</span><span class="p">,</span>
+                <span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">payload</span><span class="p">:</span>
+            <span class="k">return</span>
+
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Atualizando realm no Keycloak."</span><span class="p">,</span>
+            <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"realm"</span><span class="p">:</span> <span class="n">nome</span><span class="p">},</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">update_realm</span><span class="p">,</span>
+            <span class="n">realm_name</span><span class="o">=</span><span class="n">nome</span><span class="p">,</span>
+            <span class="n">payload</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validar_desabilitacao</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nome</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">atual</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">oficial</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Impede desabilitar realm protegido ou marcado como oficial.</span>
+
+<span class="sd">        A marcação pedida na mesma operação também conta, para que não</span>
+<span class="sd">        seja possível tornar o realm oficial já desabilitado.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            nome: Identificador do realm.</span>
+<span class="sd">            atual: Representação atual do realm no Keycloak.</span>
+<span class="sd">            oficial: Marcação de topologia oficial pedida na operação.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            OperacaoNaoPermitidaError: Se o realm não puder ser</span>
+<span class="sd">                desabilitado.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">oficial</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalizar_realm</span><span class="p">(</span><span class="n">atual</span><span class="p">)[</span><span class="s2">"protegido"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="n">OperacaoNaoPermitidaError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"O realm '</span><span class="si">{</span><span class="n">nome</span><span class="si">}</span><span class="s2">' não pode ser desabilitado."</span>
+            <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_mesclar_atributos</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">atual</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">oficial</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">finalidade</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Aplica a classificação sobre os atributos atuais do realm.</span>
+
+<span class="sd">        O mapa de atributos é enviado inteiro ao Keycloak, por isso as</span>
+<span class="sd">        chaves que não fazem parte da classificação são mantidas.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            atual: Representação atual do realm no Keycloak.</span>
+<span class="sd">            oficial: Nova marcação de topologia oficial, se informada.</span>
+<span class="sd">            finalidade: Nova finalidade de teste, se informada.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Atributos atualizados do realm.</span>
+<span class="sd">        """</span>
+        <span class="n">atributos</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">atual</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"attributes"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span>
+
+        <span class="k">if</span> <span class="n">oficial</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">atributos</span><span class="p">[</span><span class="n">ATRIBUTO_TOPOLOGIA_OFICIAL</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_formatar_booleano</span><span class="p">(</span>
+                <span class="n">oficial</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">finalidade</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">atributos</span><span class="p">[</span><span class="n">ATRIBUTO_FINALIDADE_TESTE</span><span class="p">]</span> <span class="o">=</span> <span class="n">finalidade</span>
+
+        <span class="k">return</span> <span class="n">atributos</span>
+
+<div class="viewcode-block" id="RealmService.listar_finalidades">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.realms.services.RealmService.listar_finalidades">[documentos]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">listar_finalidades</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Lista as finalidades de teste aceitas para os realms.</span>
+
+<span class="sd">        A lista é definida por ambiente, permitindo ajustar as opções</span>
+<span class="sd">        sem alterar o código.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Finalidades configuradas, na ordem informada.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">REALM_FINALIDADES_TESTE</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RealmService.finalidade_padrao">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.realms.services.RealmService.finalidade_padrao">[documentos]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">finalidade_padrao</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Retorna o rótulo do realm sem finalidade de teste.</span>
+
+<span class="sd">        Realm sem finalidade está em uso normal; o rótulo exibido para</span>
+<span class="sd">        esse caso é definido por ambiente.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Rótulo configurado, por padrão ``"Produção"``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">REALM_FINALIDADE_PADRAO</span><span class="p">)</span></div>
+
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_realms_protegidos</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Retorna os realms protegidos independentemente de atributo.</span>
+
+<span class="sd">        O master concentra a autenticação administrativa de realms,</span>
+<span class="sd">        enquanto o realm padrão é utilizado para autenticação dos</span>
+<span class="sd">        consumidores da API. Ambos permanecem protegidos mesmo sem</span>
+<span class="sd">        a marcação oficial.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Conjunto com os identificadores dos realms protegidos.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"master"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_REALM</span><span class="p">}</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_formatar_booleano</span><span class="p">(</span><span class="n">valor</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Formata um booleano como atributo do Keycloak.</span>
+
+<span class="sd">        Atributos de realm só aceitam texto.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            valor: Valor booleano.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            ``"true"`` ou ``"false"``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="s2">"true"</span> <span class="k">if</span> <span class="n">valor</span> <span class="k">else</span> <span class="s2">"false"</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_normalizar_realm</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">realm</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Normaliza os dados de um realm para o contrato da aplicação.</span>
+
+<span class="sd">        A representação do Keycloak traz dezenas de configurações</span>
+<span class="sd">        internas; apenas as relevantes para a gestão são expostas.</span>
+<span class="sd">        ``protegido`` indica se o realm pode ser desabilitado,</span>
+<span class="sd">        ``padrao`` marca o realm usado quando nenhum é escolhido na</span>
+<span class="sd">        requisição e ``finalidade`` vazia é devolvida como ``None``.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            realm: Dados do realm retornados pelo Keycloak.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Dicionário contendo os dados do realm no formato utilizado</span>
+<span class="sd">            internamente pela aplicação.</span>
+<span class="sd">        """</span>
+        <span class="n">atributos</span> <span class="o">=</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"attributes"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">oficial</span> <span class="o">=</span> <span class="n">atributos</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ATRIBUTO_TOPOLOGIA_OFICIAL</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"true"</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
+            <span class="s2">"nome"</span><span class="p">:</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"realm"</span><span class="p">),</span>
+            <span class="s2">"nome_exibicao"</span><span class="p">:</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"displayName"</span><span class="p">),</span>
+            <span class="s2">"habilitado"</span><span class="p">:</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"enabled"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+            <span class="s2">"oficial"</span><span class="p">:</span> <span class="n">oficial</span><span class="p">,</span>
+            <span class="s2">"finalidade"</span><span class="p">:</span> <span class="n">atributos</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ATRIBUTO_FINALIDADE_TESTE</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"padrao"</span><span class="p">:</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"realm"</span><span class="p">)</span> <span class="o">==</span> <span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_REALM</span><span class="p">,</span>
+            <span class="s2">"protegido"</span><span class="p">:</span> <span class="n">oficial</span>
+            <span class="ow">or</span> <span class="n">realm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"realm"</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_realms_protegidos</span><span class="p">(),</span>
+        <span class="p">}</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Direitos autorais .</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

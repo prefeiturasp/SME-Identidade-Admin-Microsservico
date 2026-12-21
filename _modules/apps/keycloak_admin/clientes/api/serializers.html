@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../../_static/translations.js?v=71a39b36"></script>
@@ -45,6 +45,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../controle/index.html">Controle</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../api.html">Referência de código</a></li>
 </ul>
@@ -110,6 +111,14 @@
         <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">help_text</span><span class="o">=</span><span class="s2">"Define se o cliente será público."</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">conta_servico</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">(</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"Define se o cliente terá conta de serviço. "</span>
+            <span class="s2">"Disponível somente para clientes não públicos."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
     <span class="n">protocolo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
         <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="s2">"openid-connect"</span><span class="p">,</span>
@@ -156,11 +165,6 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ClientAtualizarSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Valida os dados para atualização de um cliente."""</span>
 
-    <span class="n">client_id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
-        <span class="n">max_length</span><span class="o">=</span><span class="mi">255</span><span class="p">,</span>
-        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">help_text</span><span class="o">=</span><span class="s2">"Novo identificador público do client."</span><span class="p">,</span>
-    <span class="p">)</span>
     <span class="n">nome</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
         <span class="n">max_length</span><span class="o">=</span><span class="mi">255</span><span class="p">,</span>
         <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
@@ -180,6 +184,10 @@
     <span class="n">client_publico</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">(</span>
         <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">help_text</span><span class="o">=</span><span class="s2">"Define se o cliente será público."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">conta_servico</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">(</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="s2">"Define se o cliente terá conta de serviço."</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">protocolo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
         <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
@@ -212,6 +220,7 @@
     <span class="n">nome</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">habilitado</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">()</span>
     <span class="n">client_publico</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">()</span>
+    <span class="n">conta_servico</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">()</span>
     <span class="n">protocolo</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">()</span>
     <span class="n">redirect_uris</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">ListField</span><span class="p">(</span>
         <span class="n">child</span><span class="o">=</span><span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(),</span>
@@ -229,6 +238,20 @@
 <span class="w">    </span><span class="sd">"""Representa a resposta da criação de um cliente."""</span>
 
     <span class="nb">id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="ClientSecretRotacionadaSerializer">
+<a class="viewcode-back" href="../../../../../api.html#apps.keycloak_admin.clientes.api.serializers.ClientSecretRotacionadaSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ClientSecretRotacionadaSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representa a secret gerada após a rotação."""</span>
+
+    <span class="nb">id</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="s2">"UUID interno do cliente no Keycloak."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">secret</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="s2">"Nova secret gerada para o cliente."</span><span class="p">,</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

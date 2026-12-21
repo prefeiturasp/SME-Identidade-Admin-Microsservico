@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../../_static/translations.js?v=71a39b36"></script>
@@ -45,6 +45,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../controle/index.html">Controle</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../api.html">Referência de código</a></li>
 </ul>
@@ -110,6 +111,10 @@
     <span class="n">rf</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
         <span class="n">max_length</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
         <span class="n">help_text</span><span class="o">=</span><span class="s2">"Registro funcional do usuário."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">tipo_usuario</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="s2">"Tipo do usuário, utilizado para fins de auditoria."</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
@@ -165,7 +170,17 @@
         <span class="n">max_value</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
         <span class="n">help_text</span><span class="o">=</span><span class="p">(</span>
-            <span class="s2">"Quantidade máxima de usuários retornados. "</span> <span class="s2">"Valor padrão: 100."</span>
+            <span class="s2">"Quantidade máxima de usuários retornados. Valor padrão: 100."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="n">page</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">(</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">min_value</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"Número da página de resultados a ser retornada. "</span>
+            <span class="s2">"Valor padrão: 1."</span>
         <span class="p">),</span>
     <span class="p">)</span>
 
@@ -264,6 +279,11 @@
     <span class="n">habilitado</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">(</span>
         <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">help_text</span><span class="o">=</span><span class="s2">"Define se o usuário permanecerá habilitado no Keycloak."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">tipo_usuario</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span>
+        <span class="n">max_length</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">help_text</span><span class="o">=</span><span class="s2">"Novo tipo do usuário, utilizado para fins de auditoria."</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 
@@ -304,7 +324,19 @@
     <span class="n">enabled</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">()</span>
     <span class="n">emailVerified</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">BooleanField</span><span class="p">()</span>
     <span class="n">cpf</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">rf</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+    <span class="n">rf</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">tipo_usuario</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">allow_null</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="ListaUsuariosSerializer">
+<a class="viewcode-back" href="../../../../../api.html#apps.keycloak_admin.usuarios.api.serializers.ListaUsuariosSerializer">[documentos]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ListaUsuariosSerializer</span><span class="p">(</span><span class="n">serializers</span><span class="o">.</span><span class="n">Serializer</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representa os dados de uma lista de usuários retornados pela API."""</span>
+
+    <span class="n">count</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">page</span> <span class="o">=</span> <span class="n">serializers</span><span class="o">.</span><span class="n">IntegerField</span><span class="p">()</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">UsuarioSerializer</span><span class="p">(</span><span class="n">many</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
 
 

@@ -13,7 +13,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../_static/translations.js?v=71a39b36"></script>
@@ -45,6 +45,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
 </ul>
@@ -123,12 +124,17 @@
         <span class="n">redirect_uris</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">web_origins</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">atributos</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">conta_servico</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Cria um client no realm configurado do Keycloak.</span>
 
 <span class="sd">        O ``client_id`` recebido é normalizado antes da criação para</span>
 <span class="sd">        garantir um identificador compatível com o padrão utilizado</span>
 <span class="sd">        pela aplicação.</span>
+
+<span class="sd">        A conta de serviço é habilitada por padrão para clients não</span>
+<span class="sd">        públicos. Clients públicos são criados com a conta de serviço</span>
+<span class="sd">        desabilitada, independentemente do valor informado.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            client_id: Identificador público do client. O valor é</span>
@@ -143,6 +149,8 @@
 <span class="sd">            web_origins: Lista de origens web autorizadas. Quando não</span>
 <span class="sd">                informada, utiliza ``["*"]``.</span>
 <span class="sd">            atributos: Atributos adicionais do client.</span>
+<span class="sd">            conta_servico: Define se o client terá conta de serviço.</span>
+<span class="sd">                Habilitada por padrão para clients não públicos.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            ID interno do client criado no Keycloak.</span>
@@ -158,7 +166,7 @@
             <span class="s2">"publicClient"</span><span class="p">:</span> <span class="n">client_publico</span><span class="p">,</span>
             <span class="s2">"standardFlowEnabled"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
             <span class="s2">"directAccessGrantsEnabled"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-            <span class="s2">"serviceAccountsEnabled"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="s2">"serviceAccountsEnabled"</span><span class="p">:</span> <span class="n">conta_servico</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">client_publico</span><span class="p">,</span>
             <span class="s2">"redirectUris"</span><span class="p">:</span> <span class="n">redirect_uris</span> <span class="ow">or</span> <span class="p">[</span><span class="s2">"*"</span><span class="p">],</span>
             <span class="s2">"webOrigins"</span><span class="p">:</span> <span class="n">web_origins</span> <span class="ow">or</span> <span class="p">[</span><span class="s2">"*"</span><span class="p">],</span>
             <span class="s2">"attributes"</span><span class="p">:</span> <span class="n">atributos</span> <span class="ow">or</span> <span class="p">{},</span>
@@ -232,12 +240,20 @@
         <span class="n">redirect_uris</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">web_origins</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">atributos</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">conta_servico</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Atualiza parcialmente a configuração de um client.</span>
 
-<span class="sd">        Somente os campos explicitamente informados são enviados ao</span>
-<span class="sd">        Keycloak. Caso nenhum campo seja informado, nenhuma requisição</span>
-<span class="sd">        é realizada.</span>
+<span class="sd">        Somente os campos explicitamente informados são atualizados,</span>
+<span class="sd">        exceto a conta de serviço, que é desabilitada automaticamente</span>
+<span class="sd">        quando o client é definido como público.</span>
+
+<span class="sd">        A conta de serviço somente pode ser habilitada para clients</span>
+<span class="sd">        não públicos. Quando necessário, a configuração atual do</span>
+<span class="sd">        client é consultada para garantir essa restrição.</span>
+
+<span class="sd">        Caso nenhum campo seja informado, nenhuma requisição é</span>
+<span class="sd">        realizada.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            client_uuid: ID interno do client no Keycloak.</span>
@@ -250,6 +266,9 @@
 <span class="sd">                redirecionamento.</span>
 <span class="sd">            web_origins: Nova lista de origens web autorizadas.</span>
 <span class="sd">            atributos: Novos atributos do client.</span>
+<span class="sd">            conta_servico: Define se o client terá conta de serviço.</span>
+<span class="sd">                Quando não informado, preserva a configuração atual,</span>
+<span class="sd">                exceto quando o client é definido como público.</span>
 <span class="sd">        """</span>
         <span class="n">payload</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
@@ -277,6 +296,20 @@
         <span class="k">if</span> <span class="n">atributos</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">payload</span><span class="p">[</span><span class="s2">"attributes"</span><span class="p">]</span> <span class="o">=</span> <span class="n">atributos</span>
 
+        <span class="k">if</span> <span class="n">client_publico</span> <span class="ow">is</span> <span class="kc">True</span> <span class="ow">or</span> <span class="n">conta_servico</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"serviceAccountsEnabled"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+
+        <span class="k">elif</span> <span class="n">conta_servico</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">client_publico</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">client_atual</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">get_client</span><span class="p">,</span>
+                    <span class="n">client_id</span><span class="o">=</span><span class="n">client_uuid</span><span class="p">,</span>
+                <span class="p">)</span>
+
+                <span class="n">client_publico</span> <span class="o">=</span> <span class="n">client_atual</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publicClient"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"serviceAccountsEnabled"</span><span class="p">]</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">client_publico</span>
+
         <span class="k">if</span> <span class="ow">not</span> <span class="n">payload</span><span class="p">:</span>
             <span class="k">return</span>
 
@@ -290,6 +323,46 @@
             <span class="n">client_id</span><span class="o">=</span><span class="n">client_uuid</span><span class="p">,</span>
             <span class="n">payload</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span>
         <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ClientService.rotacionar_secret">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.clientes.services.ClientService.rotacionar_secret">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">rotacionar_secret</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">client_uuid</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Rotaciona a secret de um client no Keycloak.</span>
+
+<span class="sd">        Solicita ao Keycloak a geração de uma nova secret para o client</span>
+<span class="sd">        informado.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            client_uuid: ID interno do client no Keycloak.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Nova secret gerada para o client.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            RuntimeError: Caso o Keycloak não retorne a nova secret.</span>
+<span class="sd">        """</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"Rotacionando secret do client no Keycloak."</span><span class="p">,</span>
+            <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"client_uuid"</span><span class="p">:</span> <span class="n">client_uuid</span><span class="p">},</span>
+        <span class="p">)</span>
+
+        <span class="n">credential</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">generate_client_secrets</span><span class="p">,</span>
+            <span class="n">client_id</span><span class="o">=</span><span class="n">client_uuid</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">secret</span> <span class="o">=</span> <span class="n">credential</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"value"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">secret</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">secret</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"O Keycloak não retornou a nova secret do client."</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">secret</span></div>
 
 
     <span class="nd">@staticmethod</span>
@@ -315,6 +388,10 @@
             <span class="s2">"habilitado"</span><span class="p">:</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"enabled"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
             <span class="s2">"client_publico"</span><span class="p">:</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
                 <span class="s2">"publicClient"</span><span class="p">,</span>
+                <span class="kc">False</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="s2">"conta_servico"</span><span class="p">:</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+                <span class="s2">"serviceAccountsEnabled"</span><span class="p">,</span>
                 <span class="kc">False</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="s2">"protocolo"</span><span class="p">:</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>

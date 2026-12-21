@@ -13,7 +13,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../../../../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../../_static/translations.js?v=71a39b36"></script>
@@ -45,6 +45,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../controle/index.html">Controle</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Referência de código</a></li>
 </ul>
@@ -79,8 +80,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">django.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
-
 <span class="kn">from</span><span class="w"> </span><span class="nn">apps.keycloak_admin.admin_kc</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeycloakAdminService</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">apps.keycloak_admin.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ErroComunicacaoKeycloakError</span>
 
@@ -104,6 +103,21 @@
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">admin</span> <span class="o">=</span> <span class="n">admin</span> <span class="ow">or</span> <span class="n">KeycloakAdminService</span><span class="p">()</span>
 
+<div class="viewcode-block" id="UsuarioService.consultar_total_usuarios">
+<a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.usuarios.services.UsuarioService.consultar_total_usuarios">[documentos]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">consultar_total_usuarios</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Consulta a quantidade total de usuários no realm.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Quantidade total de usuários cadastrados no Keycloak.</span>
+<span class="sd">        """</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">users_count</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">total</span></div>
+
+
 <div class="viewcode-block" id="UsuarioService.criar">
 <a class="viewcode-back" href="../../../../api.html#apps.keycloak_admin.usuarios.services.UsuarioService.criar">[documentos]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">criar</span><span class="p">(</span>
@@ -113,6 +127,7 @@
         <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">cpf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">rf</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">tipo_usuario</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">sobrenome</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Cria um usuário no Keycloak.</span>
@@ -129,6 +144,7 @@
 <span class="sd">            cpf: CPF do usuário.</span>
 <span class="sd">            rf: Registro funcional do usuário.</span>
 <span class="sd">            sobrenome: Sobrenome do usuário.</span>
+<span class="sd">            tipo_usuario: Tipo do usuário, utilizado para fins de auditoria.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            ID do usuário criado no Keycloak.</span>
@@ -142,6 +158,7 @@
             <span class="s2">"attributes"</span><span class="p">:</span> <span class="p">{</span>
                 <span class="s2">"cpf"</span><span class="p">:</span> <span class="p">[</span><span class="n">cpf</span><span class="p">],</span>
                 <span class="s2">"rf"</span><span class="p">:</span> <span class="p">[</span><span class="n">rf</span><span class="p">],</span>
+                <span class="s2">"tipo_usuario"</span><span class="p">:</span> <span class="p">[</span><span class="n">tipo_usuario</span><span class="p">],</span>
             <span class="p">},</span>
         <span class="p">}</span>
 
@@ -179,6 +196,7 @@
         <span class="n">email</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">busca</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">limite</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
+        <span class="n">page</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""Consulta usuários do realm.</span>
 
@@ -244,6 +262,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">parametros</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
                 <span class="s2">"max"</span><span class="p">:</span> <span class="n">limite</span><span class="p">,</span>
+                <span class="s2">"first"</span><span class="p">:</span> <span class="p">(</span><span class="n">page</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">limite</span><span class="p">,</span>
             <span class="p">}</span>
 
             <span class="k">if</span> <span class="n">busca</span><span class="p">:</span>
@@ -268,6 +287,7 @@
         <span class="n">cpf</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">rf</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">habilitado</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">tipo_usuario</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Atualiza os dados cadastrais de um usuário.</span>
 
@@ -284,6 +304,7 @@
 <span class="sd">            cpf: Novo CPF.</span>
 <span class="sd">            rf: Novo registro funcional.</span>
 <span class="sd">            habilitado: Define se o usuário deve permanecer habilitado.</span>
+<span class="sd">            tipo_usuario: tipo do usuário, utilizado para fins de auditoria.</span>
 <span class="sd">        """</span>
         <span class="n">usuario_atual</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">get_user</span><span class="p">,</span>
@@ -317,6 +338,9 @@
 
         <span class="k">if</span> <span class="n">rf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">atributos</span><span class="p">[</span><span class="s2">"rf"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">rf</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">tipo_usuario</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">atributos</span><span class="p">[</span><span class="s2">"tipo_usuario"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">tipo_usuario</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="n">habilitado</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">payload</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">]</span> <span class="o">=</span> <span class="n">habilitado</span>
@@ -370,7 +394,6 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">executar</span><span class="p">(</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">admin</span><span class="o">.</span><span class="n">cliente</span><span class="o">.</span><span class="n">send_verify_email</span><span class="p">,</span>
                 <span class="n">user_id</span><span class="o">=</span><span class="n">usuario_id</span><span class="p">,</span>
-                <span class="n">client_id</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">KEYCLOAK_LOGIN_CLIENT_ID</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">except</span> <span class="n">ErroComunicacaoKeycloakError</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span>
@@ -723,6 +746,10 @@
             <span class="s2">"rf"</span><span class="p">:</span> <span class="n">UsuarioService</span><span class="o">.</span><span class="n">_obter_atributo</span><span class="p">(</span>
                 <span class="n">atributos</span><span class="p">,</span>
                 <span class="s2">"rf"</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="s2">"tipo_usuario"</span><span class="p">:</span> <span class="n">UsuarioService</span><span class="o">.</span><span class="n">_obter_atributo</span><span class="p">(</span>
+                <span class="n">atributos</span><span class="p">,</span>
+                <span class="s2">"tipo_usuario"</span><span class="p">,</span>
             <span class="p">),</span>
         <span class="p">}</span>
 

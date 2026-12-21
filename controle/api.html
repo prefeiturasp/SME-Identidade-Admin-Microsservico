@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2346ddef"></script>
+      <script src="../_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/translations.js?v=71a39b36"></script>
@@ -48,6 +48,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Controle</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">API</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#autenticacao">Autenticação</a></li>
@@ -214,6 +215,10 @@ registrados no Keycloak.</p>
 <tr class="row-even"><td><p>PATCH</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">/identidade-admin/api/v1/clientes/{client_uuid}/</span></code></p></td>
 <td><p>Atualiza um client.</p></td>
+</tr>
+<tr class="row-odd"><td><p>POST</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">/identidade-admin/api/v1/clientes/{client_uuid}/secret/rotacionar</span></code></p></td>
+<td><p>Rotaciona secret do client.</p></td>
 </tr>
 </tbody>
 </table>

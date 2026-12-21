@@ -1,0 +1,340 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt-BR" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autenticação no Keycloak &mdash; SME-Identidade-Admin-Microsservico</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=c0c8e3fa"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/translations.js?v=71a39b36"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../genindex.html" />
+    <link rel="search" title="Buscar" href="../search.html" />
+    <link rel="next" title="Controle" href="../controle/index.html" />
+    <link rel="prev" title="Fluxo de integração com o Keycloak" href="fluxo_keycloak_admin.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            SME-Identidade-Admin-Microsservico
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Pesquisar documentos" aria-label="Pesquisar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+              <p class="caption" role="heading"><span class="caption-text">Conteúdo</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="visao_geral.html">Visão geral da arquitetura</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Autenticação no Keycloak</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#objetivo">Objetivo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#clients-administrativos">Clients administrativos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#configuracao">Configuração</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fluxo-de-autenticacao-administrativa">Fluxo de autenticação administrativa</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#selecao-do-realm">Seleção do realm</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#permissoes-administrativas">Permissões administrativas</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#admin-m2m">Admin M2M</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#admin-master-m2m">Admin Master M2M</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../controle/index.html">Controle</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Referência de código</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Menu de navegação móvel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">SME-Identidade-Admin-Microsservico</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Navegação da página">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Autenticação no Keycloak</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/arquitetura/autenticacao_keycloak.md.txt" rel="nofollow"> Ver código-fonte da página</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="autenticacao-no-keycloak">
+<h1>Autenticação no Keycloak<a class="headerlink" href="#autenticacao-no-keycloak" title="Link para este cabeçalho"></a></h1>
+<section id="objetivo">
+<h2>Objetivo<a class="headerlink" href="#objetivo" title="Link para este cabeçalho"></a></h2>
+<p>O <strong>SME-Identidade-Admin-Microsserviço</strong> utiliza Service Accounts para
+executar operações administrativas por meio da Admin API do Keycloak.
+A autenticação utiliza o fluxo OAuth 2.0 <code class="docutils literal notranslate"><span class="pre">client_credentials</span></code>, com
+credenciais dedicadas ao microsserviço.</p>
+<p>A autenticação do consumidor da API é independente da autenticação
+administrativa. As credenciais administrativas são utilizadas somente
+pelo backend.</p>
+</section>
+<hr class="docutils" />
+<section id="clients-administrativos">
+<h2>Clients administrativos<a class="headerlink" href="#clients-administrativos" title="Link para este cabeçalho"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Client (nomenclatura de referência)</p></th>
+<th class="head"><p>Realm de autenticação</p></th>
+<th class="head"><p>Responsabilidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">identidade-admin</span></code></p></td>
+<td><p>Realm padrão (<code class="docutils literal notranslate"><span class="pre">COTIC</span></code>)</p></td>
+<td><p>Administração de usuários, clients, roles, grupos e sessões no realm padrão.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">identidade-admin-master</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
+<td><p>Consulta, criação e atualização de realms; administração de recursos internos de outros realms quando autorizada.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Os identificadores dos clients são definidos por ambiente. Ambos são
+clients confidenciais do tipo OpenID Connect, com a seguinte configuração:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Configuração</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Client authentication</p></td>
+<td><p>ON</p></td>
+</tr>
+<tr class="row-odd"><td><p>Service accounts roles</p></td>
+<td><p>ON</p></td>
+</tr>
+<tr class="row-even"><td><p>Standard flow</p></td>
+<td><p>OFF</p></td>
+</tr>
+<tr class="row-odd"><td><p>Direct access grants</p></td>
+<td><p>OFF</p></td>
+</tr>
+<tr class="row-even"><td><p>Implicit flow</p></td>
+<td><p>OFF</p></td>
+</tr>
+<tr class="row-odd"><td><p>Authorization</p></td>
+<td><p>OFF</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<hr class="docutils" />
+<section id="configuracao">
+<h2>Configuração<a class="headerlink" href="#configuracao" title="Link para este cabeçalho"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Variável de ambiente</p></th>
+<th class="head"><p>Descrição</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_URL_SERVIDOR</span></code></p></td>
+<td><p>URL base do servidor Keycloak.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_REALM</span></code></p></td>
+<td><p>Realm padrão de trabalho e de autenticação dos consumidores.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_VERIFICAR_SSL</span></code></p></td>
+<td><p>Define a verificação do certificado TLS nas conexões administrativas.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_ADMIN_CLIENT_ID</span></code></p></td>
+<td><p>Identificador do client administrativo local.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_ADMIN_CLIENT_SECRET</span></code></p></td>
+<td><p>Secret do client administrativo local.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_REALM_CREATOR_CLIENT_ID</span></code></p></td>
+<td><p>Identificador do client administrativo no master.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_REALM_CREATOR_CLIENT_SECRET</span></code></p></td>
+<td><p>Secret do client administrativo no master.</p></td>
+</tr>
+</tbody>
+</table>
+<p>As credenciais confidenciais são mantidas na configuração segura do
+ambiente, sem exposição aos consumidores da API ou aos logs da aplicação.
+A verificação TLS deve permanecer habilitada nos ambientes de produção.</p>
+</section>
+<hr class="docutils" />
+<section id="fluxo-de-autenticacao-administrativa">
+<h2>Fluxo de autenticação administrativa<a class="headerlink" href="#fluxo-de-autenticacao-administrativa" title="Link para este cabeçalho"></a></h2>
+<p>A classe <code class="docutils literal notranslate"><span class="pre">KeycloakAdminService</span></code>, definida em
+<code class="docutils literal notranslate"><span class="pre">apps/keycloak_admin/admin_kc.py</span></code>, centraliza a seleção das credenciais,
+a inicialização do <code class="docutils literal notranslate"><span class="pre">KeycloakAdmin</span></code> e a execução das operações administrativas.</p>
+<p>A biblioteca <code class="docutils literal notranslate"><span class="pre">python-keycloak</span></code> solicita o token ao endpoint
+<code class="docutils literal notranslate"><span class="pre">/realms/{realm_autenticacao}/protocol/openid-connect/token</span></code> e utiliza o
+token administrativo nas requisições à Admin API.</p>
+<section id="selecao-do-realm">
+<h3>Seleção do realm<a class="headerlink" href="#selecao-do-realm" title="Link para este cabeçalho"></a></h3>
+<p>O realm de autenticação identifica o emissor do token (<code class="docutils literal notranslate"><span class="pre">user_realm_name</span></code>),
+enquanto o realm de destino (<code class="docutils literal notranslate"><span class="pre">realm_name</span></code>) identifica o contexto das
+operações administrativas.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operação</p></th>
+<th class="head"><p>Realm de autenticação</p></th>
+<th class="head"><p>Contexto administrativo</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Recursos internos do realm padrão</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_REALM</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KEYCLOAK_REALM</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Recursos internos de outro realm autorizado</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
+<td><p>Realm informado na requisição</p></td>
+</tr>
+<tr class="row-even"><td><p>Gestão de realms (<code class="docutils literal notranslate"><span class="pre">RealmService</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">master</span></code>; o realm gerenciado é indicado na operação</p></td>
+</tr>
+</tbody>
+</table>
+<p>O header <code class="docutils literal notranslate"><span class="pre">X-Realm</span></code> seleciona o realm de trabalho dos recursos internos.
+Na ausência do header, utiliza-se <code class="docutils literal notranslate"><span class="pre">KEYCLOAK_REALM</span></code>. A autenticação do
+consumidor ocorre antes dessa seleção e permanece no realm padrão.
+O <code class="docutils literal notranslate"><span class="pre">RealmService</span></code> utiliza <code class="docutils literal notranslate"><span class="pre">KeycloakAdminService(gerenciar_realms=True)</span></code>
+independentemente do header informado.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="permissoes-administrativas">
+<h2>Permissões administrativas<a class="headerlink" href="#permissoes-administrativas" title="Link para este cabeçalho"></a></h2>
+<section id="admin-m2m">
+<h3>Admin M2M<a class="headerlink" href="#admin-m2m" title="Link para este cabeçalho"></a></h3>
+<p>As roles são atribuídas à Service Account no client interno
+<code class="docutils literal notranslate"><span class="pre">realm-management</span></code> do realm padrão.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Role</p></th>
+<th class="head"><p>Responsabilidade</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">manage-users</span></code></p></td>
+<td><p>Consulta e gerenciamento de usuários, grupos, credenciais e sessões.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">manage-clients</span></code></p></td>
+<td><p>Consulta e gerenciamento de clients, secrets e client roles.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">manage-realm</span></code></p></td>
+<td><p>Consulta e gerenciamento de realm roles.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="admin-master-m2m">
+<h3>Admin Master M2M<a class="headerlink" href="#admin-master-m2m" title="Link para este cabeçalho"></a></h3>
+<p>As permissões do master são delegadas por realm. A role <code class="docutils literal notranslate"><span class="pre">create-realm</span></code>
+pertence ao próprio master; as demais roles pertencem ao client
+administrativo <code class="docutils literal notranslate"><span class="pre">&lt;realm&gt;-realm</span></code> existente no master.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Processo</p></th>
+<th class="head"><p>Método do Keycloak</p></th>
+<th class="head"><p>Origem</p></th>
+<th class="head"><p>Role necessária</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Criação de realm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">create_realm</span></code></p></td>
+<td><p>Realm roles do <code class="docutils literal notranslate"><span class="pre">master</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">create-realm</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Listagem e consulta de realms</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_realms</span></code>, <code class="docutils literal notranslate"><span class="pre">get_realm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;realm&gt;-realm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">view-realm</span></code> ou <code class="docutils literal notranslate"><span class="pre">manage-realm</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Atualização, ativação e desativação de realm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_realm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;realm&gt;-realm</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">manage-realm</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Administração de recursos internos de outros realms</p></td>
+<td><p>Métodos dos serviços correspondentes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;realm&gt;-realm</span></code></p></td>
+<td><p>Roles correspondentes às operações autorizadas, conforme a tabela anterior</p></td>
+</tr>
+</tbody>
+</table>
+<p>A consulta de realms retorna somente os realms acessíveis à Service
+Account. A permissão <code class="docutils literal notranslate"><span class="pre">COTIC-realm/manage-realm</span></code>, por exemplo, não concede
+acesso automático aos demais realms existentes. O <code class="docutils literal notranslate"><span class="pre">create-realm</span></code> permite
+criar realms e o Keycloak atribui ao criador permissões sobre os realms
+criados; a disponibilidade dessas roles no token depende também dos
+escopos configurados.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Rodapé">
+        <a href="fluxo_keycloak_admin.html" class="btn btn-neutral float-left" title="Fluxo de integração com o Keycloak" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
+        <a href="../controle/index.html" class="btn btn-neutral float-right" title="Controle" accesskey="n" rel="next">Próximo <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Direitos autorais .</p>
+  </div>
+
+  Compilado com <a href="https://www.sphinx-doc.org/">Sphinx</a> usando um
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    fornecido por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

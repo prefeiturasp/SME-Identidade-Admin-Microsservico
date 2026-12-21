@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2346ddef"></script>
+      <script src="_static/documentation_options.js?v=c0c8e3fa"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/translations.js?v=71a39b36"></script>
@@ -47,6 +47,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/visao_geral.html">Visão geral da arquitetura</a></li>
 <li class="toctree-l1"><a class="reference internal" href="arquitetura/fluxo_keycloak_admin.html">Fluxo de integração com o Keycloak</a></li>
+<li class="toctree-l1"><a class="reference internal" href="arquitetura/autenticacao_keycloak.html">Autenticação no Keycloak</a></li>
 <li class="toctree-l1"><a class="reference internal" href="controle/index.html">Controle</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Referência de código</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#module-apps.core.api.views">Core</a><ul>
@@ -87,6 +88,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioAlterarEmailSerializer"><code class="docutils literal notranslate"><span class="pre">UsuarioAlterarEmailSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioAlterarSenhaSerializer"><code class="docutils literal notranslate"><span class="pre">UsuarioAlterarSenhaSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioSerializer"><code class="docutils literal notranslate"><span class="pre">UsuarioSerializer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.ListaUsuariosSerializer"><code class="docutils literal notranslate"><span class="pre">ListaUsuariosSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioCriadoSerializer"><code class="docutils literal notranslate"><span class="pre">UsuarioCriadoSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioEmailSerializer"><code class="docutils literal notranslate"><span class="pre">UsuarioEmailSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioGrupoSerializer"><code class="docutils literal notranslate"><span class="pre">UsuarioGrupoSerializer</span></code></a></li>
@@ -98,11 +100,24 @@
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.services.ClientService"><code class="docutils literal notranslate"><span class="pre">ClientService</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.views.ClientDetailView"><code class="docutils literal notranslate"><span class="pre">ClientDetailView</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.views.ClientListCreateView"><code class="docutils literal notranslate"><span class="pre">ClientListCreateView</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView"><code class="docutils literal notranslate"><span class="pre">ClientSecretRotateView</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.serializers.ClientCriarSerializer"><code class="docutils literal notranslate"><span class="pre">ClientCriarSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.serializers.ClientConsultaSerializer"><code class="docutils literal notranslate"><span class="pre">ClientConsultaSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.serializers.ClientAtualizarSerializer"><code class="docutils literal notranslate"><span class="pre">ClientAtualizarSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.serializers.ClientSerializer"><code class="docutils literal notranslate"><span class="pre">ClientSerializer</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.serializers.ClientCriadoSerializer"><code class="docutils literal notranslate"><span class="pre">ClientCriadoSerializer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.clientes.api.serializers.ClientSecretRotacionadaSerializer"><code class="docutils literal notranslate"><span class="pre">ClientSecretRotacionadaSerializer</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-apps.keycloak_admin.realms.services">Realms</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.services.RealmService"><code class="docutils literal notranslate"><span class="pre">RealmService</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.views.RealmDetailView"><code class="docutils literal notranslate"><span class="pre">RealmDetailView</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.views.RealmFinalidadesView"><code class="docutils literal notranslate"><span class="pre">RealmFinalidadesView</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.views.RealmListCreateView"><code class="docutils literal notranslate"><span class="pre">RealmListCreateView</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.serializers.RealmCriarSerializer"><code class="docutils literal notranslate"><span class="pre">RealmCriarSerializer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer"><code class="docutils literal notranslate"><span class="pre">RealmAtualizarSerializer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.serializers.RealmSerializer"><code class="docutils literal notranslate"><span class="pre">RealmSerializer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#apps.keycloak_admin.realms.api.serializers.FinalidadesSerializer"><code class="docutils literal notranslate"><span class="pre">FinalidadesSerializer</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-apps.keycloak_admin.permissoes.services">Permissões</a><ul>
@@ -302,8 +317,19 @@ O header utilizado é definido por <code class="docutils literal notranslate"><s
 </dd>
 </dl>
 <dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.usuarios.services.UsuarioService.consultar_total_usuarios">
+<span class="sig-name descname"><span class="pre">consultar_total_usuarios</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.consultar_total_usuarios"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.consultar_total_usuarios" title="Link para esta definição"></a></dt>
+<dd><p>Consulta a quantidade total de usuários no realm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Quantidade total de usuários cadastrados no Keycloak.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="apps.keycloak_admin.usuarios.services.UsuarioService.criar">
-<span class="sig-name descname"><span class="pre">criar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sobrenome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.criar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.criar" title="Link para esta definição"></a></dt>
+<span class="sig-name descname"><span class="pre">criar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tipo_usuario</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sobrenome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.criar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.criar" title="Link para esta definição"></a></dt>
 <dd><p>Cria um usuário no Keycloak.</p>
 <p>O usuário é criado habilitado e recebe uma senha inicial temporária.
 A senha é determinada a partir do registro funcional, CPF ou nome
@@ -318,6 +344,7 @@ de usuário, conforme a regra definida em
 <li><p><strong>cpf</strong> – CPF do usuário.</p></li>
 <li><p><strong>rf</strong> – Registro funcional do usuário.</p></li>
 <li><p><strong>sobrenome</strong> – Sobrenome do usuário.</p></li>
+<li><p><strong>tipo_usuario</strong> – Tipo do usuário, utilizado para fins de auditoria.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Retorna<span class="colon">:</span></dt>
@@ -330,6 +357,7 @@ de usuário, conforme a regra definida em
 <li><p><strong>email</strong> (<em>str</em>)</p></li>
 <li><p><strong>cpf</strong> (<em>str</em>)</p></li>
 <li><p><strong>rf</strong> (<em>str</em>)</p></li>
+<li><p><strong>tipo_usuario</strong> (<em>str</em>)</p></li>
 <li><p><strong>sobrenome</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
@@ -341,7 +369,7 @@ de usuário, conforme a regra definida em
 
 <dl class="py method">
 <dt class="sig sig-object py" id="apps.keycloak_admin.usuarios.services.UsuarioService.consultar">
-<span class="sig-name descname"><span class="pre">consultar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busca</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.consultar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.consultar" title="Link para esta definição"></a></dt>
+<span class="sig-name descname"><span class="pre">consultar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busca</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.consultar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.consultar" title="Link para esta definição"></a></dt>
 <dd><p>Consulta usuários do realm.</p>
 <p>Os critérios de identificação são mutuamente exclusivos.
 Quando nenhum critério específico é informado, a consulta
@@ -372,6 +400,7 @@ retorna os usuários encontrados pela busca geral.</p>
 <li><p><strong>email</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>busca</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>limite</strong> (<em>int</em>)</p></li>
+<li><p><strong>page</strong> (<em>int</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
@@ -382,7 +411,7 @@ retorna os usuários encontrados pela busca geral.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="apps.keycloak_admin.usuarios.services.UsuarioService.atualizar">
-<span class="sig-name descname"><span class="pre">atualizar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">usuario</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sobrenome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.atualizar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.atualizar" title="Link para esta definição"></a></dt>
+<span class="sig-name descname"><span class="pre">atualizar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usuario_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">usuario</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sobrenome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tipo_usuario</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/services.html#UsuarioService.atualizar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.services.UsuarioService.atualizar" title="Link para esta definição"></a></dt>
 <dd><p>Atualiza os dados cadastrais de um usuário.</p>
 <p>O endereço de e-mail não é alterado por este método. A alteração
 de e-mail possui fluxo próprio através de <code class="docutils literal notranslate"><span class="pre">alterar_email()</span></code>.</p>
@@ -397,6 +426,7 @@ de e-mail possui fluxo próprio através de <code class="docutils literal notran
 <li><p><strong>cpf</strong> – Novo CPF.</p></li>
 <li><p><strong>rf</strong> – Novo registro funcional.</p></li>
 <li><p><strong>habilitado</strong> – Define se o usuário deve permanecer habilitado.</p></li>
+<li><p><strong>tipo_usuario</strong> – tipo do usuário, utilizado para fins de auditoria.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Parâmetros<span class="colon">:</span></dt>
@@ -408,6 +438,7 @@ de e-mail possui fluxo próprio através de <code class="docutils literal notran
 <li><p><strong>cpf</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>rf</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 <li><p><strong>habilitado</strong> (<em>bool</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>tipo_usuario</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
@@ -1053,6 +1084,13 @@ com um identificador específico.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.usuarios.api.serializers.ListaUsuariosSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.usuarios.api.serializers.</span></span><span class="sig-name descname"><span class="pre">ListaUsuariosSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/api/serializers.html#ListaUsuariosSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.api.serializers.ListaUsuariosSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
+<p>Representa os dados de uma lista de usuários retornados pela API.</p>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="apps.keycloak_admin.usuarios.api.serializers.UsuarioCriadoSerializer">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.usuarios.api.serializers.</span></span><span class="sig-name descname"><span class="pre">UsuarioCriadoSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/usuarios/api/serializers.html#UsuarioCriadoSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.usuarios.api.serializers.UsuarioCriadoSerializer" title="Link para esta definição"></a></dt>
 <dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
@@ -1107,11 +1145,14 @@ de clients sem expor diretamente o cliente da biblioteca
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="apps.keycloak_admin.clientes.services.ClientService.criar">
-<span class="sig-name descname"><span class="pre">criar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">descricao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_publico</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocolo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'openid-connect'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redirect_uris</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">web_origins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atributos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/services.html#ClientService.criar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.services.ClientService.criar" title="Link para esta definição"></a></dt>
+<span class="sig-name descname"><span class="pre">criar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">descricao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_publico</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocolo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'openid-connect'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redirect_uris</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">web_origins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atributos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">conta_servico</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/services.html#ClientService.criar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.services.ClientService.criar" title="Link para esta definição"></a></dt>
 <dd><p>Cria um client no realm configurado do Keycloak.</p>
 <p>O <code class="docutils literal notranslate"><span class="pre">client_id</span></code> recebido é normalizado antes da criação para
 garantir um identificador compatível com o padrão utilizado
 pela aplicação.</p>
+<p>A conta de serviço é habilitada por padrão para clients não
+públicos. Clients públicos são criados com a conta de serviço
+desabilitada, independentemente do valor informado.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1127,6 +1168,8 @@ Quando não informada, utiliza <code class="docutils literal notranslate"><span 
 <li><p><strong>web_origins</strong> – Lista de origens web autorizadas. Quando não
 informada, utiliza <code class="docutils literal notranslate"><span class="pre">[&quot;*&quot;]</span></code>.</p></li>
 <li><p><strong>atributos</strong> – Atributos adicionais do client.</p></li>
+<li><p><strong>conta_servico</strong> – Define se o client terá conta de serviço.
+Habilitada por padrão para clients não públicos.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Retorna<span class="colon">:</span></dt>
@@ -1143,6 +1186,7 @@ informada, utiliza <code class="docutils literal notranslate"><span class="pre">
 <li><p><strong>redirect_uris</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
 <li><p><strong>web_origins</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
 <li><p><strong>atributos</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>conta_servico</strong> (<em>bool</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
@@ -1178,11 +1222,16 @@ interno da aplicação.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="apps.keycloak_admin.clientes.services.ClientService.atualizar">
-<span class="sig-name descname"><span class="pre">atualizar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client_uuid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">descricao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_publico</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocolo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redirect_uris</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">web_origins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atributos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/services.html#ClientService.atualizar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.services.ClientService.atualizar" title="Link para esta definição"></a></dt>
+<span class="sig-name descname"><span class="pre">atualizar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client_uuid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">descricao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_publico</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">protocolo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">redirect_uris</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">web_origins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atributos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">conta_servico</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/services.html#ClientService.atualizar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.services.ClientService.atualizar" title="Link para esta definição"></a></dt>
 <dd><p>Atualiza parcialmente a configuração de um client.</p>
-<p>Somente os campos explicitamente informados são enviados ao
-Keycloak. Caso nenhum campo seja informado, nenhuma requisição
-é realizada.</p>
+<p>Somente os campos explicitamente informados são atualizados,
+exceto a conta de serviço, que é desabilitada automaticamente
+quando o client é definido como público.</p>
+<p>A conta de serviço somente pode ser habilitada para clients
+não públicos. Quando necessário, a configuração atual do
+client é consultada para garantir essa restrição.</p>
+<p>Caso nenhum campo seja informado, nenhuma requisição é
+realizada.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1196,6 +1245,9 @@ Keycloak. Caso nenhum campo seja informado, nenhuma requisição
 redirecionamento.</p></li>
 <li><p><strong>web_origins</strong> – Nova lista de origens web autorizadas.</p></li>
 <li><p><strong>atributos</strong> – Novos atributos do client.</p></li>
+<li><p><strong>conta_servico</strong> – Define se o client terá conta de serviço.
+Quando não informado, preserva a configuração atual,
+exceto quando o client é definido como público.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Parâmetros<span class="colon">:</span></dt>
@@ -1209,10 +1261,36 @@ redirecionamento.</p></li>
 <li><p><strong>redirect_uris</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
 <li><p><strong>web_origins</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>)</p></li>
 <li><p><strong>atributos</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+<li><p><strong>conta_servico</strong> (<em>bool</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.clientes.services.ClientService.rotacionar_secret">
+<span class="sig-name descname"><span class="pre">rotacionar_secret</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client_uuid</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/services.html#ClientService.rotacionar_secret"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.services.ClientService.rotacionar_secret" title="Link para esta definição"></a></dt>
+<dd><p>Rotaciona a secret de um client no Keycloak.</p>
+<p>Solicita ao Keycloak a geração de uma nova secret para o client
+informado.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>client_uuid</strong> – ID interno do client no Keycloak.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Nova secret gerada para o client.</p>
+</dd>
+<dt class="field-odd">Levanta<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – Caso o Keycloak não retorne a nova secret.</p>
+</dd>
+<dt class="field-even">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>client_uuid</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1310,6 +1388,44 @@ redirecionamento.</p></li>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.clientes.api.views.ClientSecretRotateView">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.clientes.api.views.</span></span><span class="sig-name descname"><span class="pre">ClientSecretRotateView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">KeycloakAdminAPIView</span></code></p>
+<p>Endpoint para rotação da secret de um cliente.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.clientes.api.views.ClientSecretRotateView.post">
+<span class="sig-name descname"><span class="pre">post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_uuid</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView.post" title="Link para esta definição"></a></dt>
+<dd><p>Rotaciona a secret de um cliente.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> – Requisição HTTP.</p></li>
+<li><p><strong>client_uuid</strong> – ID interno do cliente no Keycloak.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Nova secret gerada para o cliente.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> (<em>Request</em>)</p></li>
+<li><p><strong>client_uuid</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.keycloak_admin.clientes.api.views.ClientSecretRotateView.schema">
+<span class="sig-name descname"><span class="pre">schema</span></span><a class="headerlink" href="#apps.keycloak_admin.clientes.api.views.ClientSecretRotateView.schema" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <p id="module-apps.keycloak_admin.clientes.api.serializers">Serializers da API administrativa de clientes.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="apps.keycloak_admin.clientes.api.serializers.ClientCriarSerializer">
@@ -1344,6 +1460,369 @@ redirecionamento.</p></li>
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.clientes.api.serializers.</span></span><span class="sig-name descname"><span class="pre">ClientCriadoSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/api/serializers.html#ClientCriadoSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.api.serializers.ClientCriadoSerializer" title="Link para esta definição"></a></dt>
 <dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
 <p>Representa a resposta da criação de um cliente.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.clientes.api.serializers.ClientSecretRotacionadaSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.clientes.api.serializers.</span></span><span class="sig-name descname"><span class="pre">ClientSecretRotacionadaSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/clientes/api/serializers.html#ClientSecretRotacionadaSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.clientes.api.serializers.ClientSecretRotacionadaSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
+<p>Representa a secret gerada após a rotação.</p>
+</dd></dl>
+
+</section>
+<section id="module-apps.keycloak_admin.realms.services">
+<span id="realms"></span><h3>Realms<a class="headerlink" href="#module-apps.keycloak_admin.realms.services" title="Link para este cabeçalho"></a></h3>
+<p>Serviço de administração de realms no Keycloak.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.services.RealmService">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.services.</span></span><span class="sig-name descname"><span class="pre">RealmService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/services.html#RealmService"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.services.RealmService" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Centraliza as operações administrativas de realms no Keycloak.</p>
+<p>Diferente dos demais serviços, que operam dentro do realm
+configurado, este atua sobre os próprios realms do servidor. A
+exclusão não é oferecida: desabilitar o realm é a forma reversível
+de retirá-lo de uso.</p>
+<p>A marcação de topologia oficial SME e a finalidade de teste ficam
+em atributos do próprio realm, para que a classificação acompanhe
+o realm entre consultas e não dependa de configuração da aplicação.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>admin</strong> (<em>KeycloakAdminService</em><em> | </em><em>None</em>)</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.services.RealmService.criar">
+<span class="sig-name descname"><span class="pre">criar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome_exibicao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oficial</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">finalidade</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/services.html#RealmService.criar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.services.RealmService.criar" title="Link para esta definição"></a></dt>
+<dd><p>Cria um realm no servidor Keycloak.</p>
+<p>O nome do realm compõe as URLs de autenticação e não pode ser
+alterado depois, por isso só o nome de exibição e a situação
+ficam editáveis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nome</strong> – Identificador do realm.</p></li>
+<li><p><strong>nome_exibicao</strong> – Nome apresentado nas telas do Keycloak.</p></li>
+<li><p><strong>habilitado</strong> – Define se o realm será criado habilitado.</p></li>
+<li><p><strong>oficial</strong> – Define se o realm integra a topologia oficial SME.</p></li>
+<li><p><strong>finalidade</strong> – Finalidade de teste do realm.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Levanta<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>OperacaoNaoPermitidaError</strong> – Ao criar um realm oficial
+    desabilitado.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nome</strong> (<em>str</em>)</p></li>
+<li><p><strong>nome_exibicao</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>habilitado</strong> (<em>bool</em>)</p></li>
+<li><p><strong>oficial</strong> (<em>bool</em>)</p></li>
+<li><p><strong>finalidade</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.services.RealmService.consultar">
+<span class="sig-name descname"><span class="pre">consultar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nome</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/services.html#RealmService.consultar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.services.RealmService.consultar" title="Link para esta definição"></a></dt>
+<dd><p>Consulta realms do servidor Keycloak.</p>
+<p>Quando <code class="docutils literal notranslate"><span class="pre">nome</span></code> é informado, apenas esse realm é consultado;
+caso contrário, todos os realms visíveis ao usuário
+administrativo são retornados.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nome</strong> – Identificador do realm a consultar.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Lista de realms com os campos normalizados para o contrato
+interno da aplicação.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>nome</strong> (<em>str</em><em> | </em><em>None</em>)</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[dict[str, <em>Any</em>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.services.RealmService.atualizar">
+<span class="sig-name descname"><span class="pre">atualizar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nome</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome_exibicao</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">habilitado</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oficial</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">finalidade</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/services.html#RealmService.atualizar"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.services.RealmService.atualizar" title="Link para esta definição"></a></dt>
+<dd><p>Atualiza parcialmente um realm.</p>
+<p>Realms da topologia oficial, o <code class="docutils literal notranslate"><span class="pre">master</span></code> e o realm em que esta
+aplicação opera não podem ser desabilitados. A situação atual do
+realm é consultada antes, de modo que retirar a marcação oficial
+e desabilitar exige duas operações explícitas.</p>
+<p>Os atributos do Keycloak guardam também configurações internas
+do realm; por isso a marcação oficial e a finalidade são gravadas
+sobre o mapa atual, preservando as demais chaves.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nome</strong> – Identificador do realm.</p></li>
+<li><p><strong>nome_exibicao</strong> – Novo nome de exibição.</p></li>
+<li><p><strong>habilitado</strong> – Define se o realm ficará habilitado.</p></li>
+<li><p><strong>oficial</strong> – Define se o realm integra a topologia oficial SME.</p></li>
+<li><p><strong>finalidade</strong> – Finalidade de teste do realm; vazio a remove.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Levanta<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>OperacaoNaoPermitidaError</strong> – Ao tentar desabilitar um realm
+    protegido.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nome</strong> (<em>str</em>)</p></li>
+<li><p><strong>nome_exibicao</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>habilitado</strong> (<em>bool</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>oficial</strong> (<em>bool</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>finalidade</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.services.RealmService.listar_finalidades">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">listar_finalidades</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/services.html#RealmService.listar_finalidades"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.services.RealmService.listar_finalidades" title="Link para esta definição"></a></dt>
+<dd><p>Lista as finalidades de teste aceitas para os realms.</p>
+<p>A lista é definida por ambiente, permitindo ajustar as opções
+sem alterar o código.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Finalidades configuradas, na ordem informada.</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.services.RealmService.finalidade_padrao">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">finalidade_padrao</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/services.html#RealmService.finalidade_padrao"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.services.RealmService.finalidade_padrao" title="Link para esta definição"></a></dt>
+<dd><p>Retorna o rótulo do realm sem finalidade de teste.</p>
+<p>Realm sem finalidade está em uso normal; o rótulo exibido para
+esse caso é definido por ambiente.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Retorna<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Rótulo configurado, por padrão <code class="docutils literal notranslate"><span class="pre">&quot;Produção&quot;</span></code>.</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-apps.keycloak_admin.realms.api.views">Views da API administrativa de realms.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmDetailView">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.views.</span></span><span class="sig-name descname"><span class="pre">RealmDetailView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmDetailView" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">KeycloakAdminAPIView</span></code></p>
+<p>Endpoint de gerenciamento de um realm específico.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmDetailView.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmDetailView.get" title="Link para esta definição"></a></dt>
+<dd><p>Consulta um realm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> – Requisição HTTP.</p></li>
+<li><p><strong>nome</strong> – Identificador do realm.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dados do realm.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> (<em>Request</em>)</p></li>
+<li><p><strong>nome</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmDetailView.patch">
+<span class="sig-name descname"><span class="pre">patch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nome</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmDetailView.patch" title="Link para esta definição"></a></dt>
+<dd><p>Atualiza um realm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> – Requisição HTTP.</p></li>
+<li><p><strong>nome</strong> – Identificador do realm.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mensagem de confirmação da atualização.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>request</strong> (<em>Request</em>)</p></li>
+<li><p><strong>nome</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmDetailView.schema">
+<span class="sig-name descname"><span class="pre">schema</span></span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmDetailView.schema" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmFinalidadesView">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.views.</span></span><span class="sig-name descname"><span class="pre">RealmFinalidadesView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmFinalidadesView" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">KeycloakAdminAPIView</span></code></p>
+<p>Endpoint de consulta das finalidades de teste.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmFinalidadesView.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmFinalidadesView.get" title="Link para esta definição"></a></dt>
+<dd><p>Consulta as finalidades de teste.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> – Requisição HTTP.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Lista de finalidades aceitas.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> (<em>Request</em>)</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmFinalidadesView.schema">
+<span class="sig-name descname"><span class="pre">schema</span></span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmFinalidadesView.schema" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmListCreateView">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.views.</span></span><span class="sig-name descname"><span class="pre">RealmListCreateView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmListCreateView" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">KeycloakAdminAPIView</span></code></p>
+<p>Endpoint de consulta e criação de realms.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmListCreateView.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmListCreateView.get" title="Link para esta definição"></a></dt>
+<dd><p>Consulta realms.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> – Requisição HTTP.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Lista de realms encontrados.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> (<em>Request</em>)</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmListCreateView.post">
+<span class="sig-name descname"><span class="pre">post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmListCreateView.post" title="Link para esta definição"></a></dt>
+<dd><p>Cria um realm.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> – Requisição HTTP.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Mensagem de confirmação da criação.</p>
+</dd>
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> (<em>Request</em>)</p>
+</dd>
+<dt class="field-even">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Response</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.views.RealmListCreateView.schema">
+<span class="sig-name descname"><span class="pre">schema</span></span><a class="headerlink" href="#apps.keycloak_admin.realms.api.views.RealmListCreateView.schema" title="Link para esta definição"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<p id="module-apps.keycloak_admin.realms.api.serializers">Serializers da API administrativa de realms.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.serializers.RealmCriarSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.serializers.</span></span><span class="sig-name descname"><span class="pre">RealmCriarSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/api/serializers.html#RealmCriarSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.api.serializers.RealmCriarSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">_FinalidadeMixin</span></code></p>
+<p>Valida os dados para criação de um realm.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.serializers.</span></span><span class="sig-name descname"><span class="pre">RealmAtualizarSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/api/serializers.html#RealmAtualizarSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">_FinalidadeMixin</span></code></p>
+<p>Valida os dados para atualização de um realm.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer.validate">
+<span class="sig-name descname"><span class="pre">validate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attrs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/api/serializers.html#RealmAtualizarSerializer.validate"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.api.serializers.RealmAtualizarSerializer.validate" title="Link para esta definição"></a></dt>
+<dd><p>Valida os dados informados para atualização.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>attrs</strong> – Dados recebidos para validação.</p>
+</dd>
+<dt class="field-even">Retorna<span class="colon">:</span></dt>
+<dd class="field-even"><p>Dados validados.</p>
+</dd>
+<dt class="field-odd">Levanta<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>serializers.ValidationError</strong> – Se nenhum campo for informado.</p>
+</dd>
+<dt class="field-even">Parâmetros<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>attrs</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p>
+</dd>
+<dt class="field-odd">Tipo de retorno<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.serializers.RealmSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.serializers.</span></span><span class="sig-name descname"><span class="pre">RealmSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/api/serializers.html#RealmSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.api.serializers.RealmSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
+<p>Representa um realm na resposta da API.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="apps.keycloak_admin.realms.api.serializers.FinalidadesSerializer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">apps.keycloak_admin.realms.api.serializers.</span></span><span class="sig-name descname"><span class="pre">FinalidadesSerializer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/apps/keycloak_admin/realms/api/serializers.html#FinalidadesSerializer"><span class="viewcode-link"><span class="pre">[código-fonte]</span></span></a><a class="headerlink" href="#apps.keycloak_admin.realms.api.serializers.FinalidadesSerializer" title="Link para esta definição"></a></dt>
+<dd><p>Base: <code class="xref py py-class docutils literal notranslate"><span class="pre">Serializer</span></code></p>
+<p>Representa as finalidades de teste aceitas.</p>
 </dd></dl>
 
 </section>

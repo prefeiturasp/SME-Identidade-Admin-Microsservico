@@ -10,6 +10,7 @@ O microsserviço atua como uma camada de gerenciamento, abstraindo as operaçõe
 
 arquitetura/visao_geral
 arquitetura/fluxo_keycloak_admin
+arquitetura/autenticacao_keycloak
 controle/index
 api
 ```
